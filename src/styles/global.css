@@ -35,3 +35,4 @@ table { border-collapse: collapse; width: 100%; }
 
 [hidden] { display: none !important; }
 .ico { flex: none; }
+html { overscroll-behavior-y: contain; }
