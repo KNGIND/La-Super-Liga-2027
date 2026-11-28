@@ -4,26 +4,188 @@
 .skip { position: absolute; left: -999px; }
 .skip a:focus { position: fixed; left: 8px; top: 8px; z-index: 200; background: var(--accent); color: var(--on-accent); padding: 8px 12px; border-radius: var(--r-md); }
 
-/* ---------- ENCABEZADO ---------- */
-.appbar {
-  position: sticky; top: 0; z-index: 30;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sp-2);
-  height: calc(var(--appbar-h) + var(--safe-t)); padding: var(--safe-t) calc(var(--gutter) - 6px) 0;
-  background: var(--glass); border-bottom: 1px solid var(--border);
+/* ---------- ENCABEZADO (Estilo Epic Games Blur + Botones Separados) ---------- */
+:root {
+  --appbar-h: 64px; /* Sincroniza la altura del header con el resto de la app */
 }
-.appbar__side { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.appbar__side--end { justify-content: flex-end; gap: 6px; }
-@media (max-width: 420px) { .brand__ed { display: none; } }
-.brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 56vw; }
-.brand__name { font: var(--fw-bold) var(--fs-lg)/1 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand__ed { font-size: var(--fs-xs); color: var(--text-3); font-weight: var(--fw-medium); }
-.brand__mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--on-accent); flex: none; }
-.brand__mark--lg { width: 40px; height: 40px; border-radius: 10px; }
-.brand__logo { border-radius: 8px; }
-.brand--title .brand__name { font-size: var(--fs-md); }
 
-.icon-btn { position: relative; display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--r-pill); color: var(--text); transition: background var(--dur-fast); }
-.icon-btn:hover { background: var(--card-hover); }
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  height: calc(var(--appbar-h) + var(--safe-t));
+  padding: var(--safe-t) var(--gutter) 0;
+  /* Blur suave tipo Epic Games Store, 100% adaptable a tema claro y oscuro */
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.appbar__side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.appbar__side--end {
+  justify-content: flex-end;
+}
+
+/* Identidad central: logo nítido + nombre bien proporcionado */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 54vw;
+  text-decoration: none;
+  color: var(--text);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.brand:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+.brand__logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover; /* Evita que la imagen se estire o se vea borrosa */
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  flex-shrink: 0;
+}
+
+.brand__name {
+  font: 700 1.08rem/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand--title .brand__name {
+  font-size: 1rem;
+}
+
+/* Botones individuales separados dentro del header con animación elástica */
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 999px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.icon-btn:hover {
+  background: var(--card-hover);
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+}
+
+.appbar .icon-btn {
+  width: 40px;
+  height: 40px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.appbar .icon-btn:hover {
+  background: var(--card-hover);
+  border-color: var(--border-strong);
+}
+
+/* Flecha angular limpia para volver */
+.appbar .icon-btn[data-act="back"] svg {
+  display: none;
+}
+
+.appbar .icon-btn[data-act="back"]::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-left: 2.5px solid var(--text);
+  border-bottom: 2.5px solid var(--text);
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  margin-left: 4px;
+}
+
+.dot-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--live);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bg);
+}
+
+/* Foto de perfil nítida y alineada con los botones */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.avatar:active {
+  transform: scale(0.9);
+}
+
+.avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* En el encabezado los botones son planos (solo el icono) */
 .appbar .icon-btn { width: 40px; height: 40px; }
 .icon-btn:active { background: var(--border); transform: scale(0.94); }
