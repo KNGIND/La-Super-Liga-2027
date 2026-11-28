@@ -52,6 +52,10 @@ function info(d, m) {
     const ch = channel(d, m.channelId);
     const comp = competitionById(d, m.competitionId);
     const row = (ic, label, val) => `<div class="info-row">${icon(ic, 20)}<div><small>${label}</small><b>${val}</b></div></div>`;
+
+    // URL inteligente: abre Dream League Soccer si está instalado, o lleva a Play Store si no lo está
+    const dlsIntentUrl = 'intent://#Intent;package=com.firsttouchgames.dls7;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.firsttouchgames.dls7;end';
+
     return `<div class="card card--pad info-list">
     ${row('trophy', 'Competición', esc([comp?.name, m.round].filter(Boolean).join(' · ')))}
     ${row('clock', 'Fecha y hora', esc(dateTime(m.kickoff)))}
@@ -60,8 +64,13 @@ function info(d, m) {
     ${m.room ? row('lock', 'Código de sala', `<span class="code">${esc(m.room)}</span>`) : ''}
     ${m.firstLeg ? row('history', 'Resultado de la ida', esc(m.firstLeg)) : ''}
     ${m.notes ? row('info', 'Notas', esc(m.notes)) : ''}
-  </div>`;
+  </div>
+  <a href="${dlsIntentUrl}" class="btn-play-game mt-3" target="_blank" rel="noopener">
+    ${icon('zap', 20)}
+    <span>Ir al juego (Dream League Soccer)</span>
+  </a>`;
 }
+
 const detail = (ctx) => {
     let tab = 'summary';
     ctx.view(() => {
@@ -71,23 +80,47 @@ const detail = (ctx) => {
             return emptyState('No encontramos el partido', 'Puede que se haya eliminado.', 'calendar', '<a class="btn btn--primary" href="#/matches">Ver partidos</a>');
         const h = team(d, m.homeId), a = team(d, m.awayId);
         const comp = competitionById(d, m.competitionId);
+
+        // Fecha corta estilo "sáb, 28 nov"
+        const kickoffDate = new Date(m.kickoff).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', '');
+
         const score = m.homeScore == null
-            ? `<div class="md-score md-score--time">${esc(new Date(m.kickoff).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }))}</div>`
-            : `<div class="md-score"><b>${m.homeScore}</b><span>-</span><b>${m.awayScore}</b></div>`;
-        const body = tab === 'summary' ? summary(m)
+            ? `<div class="md-center">
+                 <span class="md-date">${esc(kickoffDate)}</span>
+                 <div class="md-score md-score--time">${esc(new Date(m.kickoff).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }))}</div>
+                 <div class="md-status">${statusBadge(m)}</div>
+               </div>`
+            : `<div class="md-center">
+                 <div class="md-score"><b>${m.homeScore}</b><span>-</span><b>${m.awayScore}</b></div>
+                 ${m.pens ? `<div class="md-pens">Penales ${esc(m.pens)}</div>` : `<div class="md-status">${statusBadge(m)}</div>`}
+               </div>`;
+
+        // Si está en Resumen y el partido no empezó, mostramos la ficha de detalles abajo para que no quede vacío
+        const summaryBody = (m.status === 'upcoming' && !m.events.length)
+            ? `${summary(m)}<h3 class="section__title mt-4 mb-2">Detalles del encuentro</h3>${info(d, m)}`
+            : summary(m);
+
+        const body = tab === 'summary' ? summaryBody
             : tab === 'lineups' ? (pitch(d, m, 'home') + pitch(d, m, 'away') || emptyState('Alineaciones sin cargar', 'Todavía no se publicaron los titulares.', 'clipboard'))
                 : tab === 'stats' ? stats(m) : info(d, m);
+
+        // Variables CSS para los colores del fondo (puedes fijar los tuyos en CSS o usar los de los equipos)
+        const heroColors = `--hero-c1: ${esc(h?.color || '#10b981')}; --hero-c2: ${esc(a?.color || '#3b82f6')};`;
+
         return `
-      <section class="card md-hero">
-        <div class="md-hero__meta"><span class="chip">${esc(comp?.name)}</span>${m.round ? `<span class="chip">${esc(m.round)}</span>` : ''}${statusBadge(m)}</div>
+      <section class="md-hero" style="${heroColors}">
+        <div class="md-hero__meta">
+          <span class="chip">${esc(comp?.name)}</span>
+          ${m.round ? `<span class="chip">${esc(m.round)}</span>` : ''}
+        </div>
         <div class="md-hero__row">
-          <a class="md-team" href="#/team/${esc(m.homeId)}">${crest(h, 64)}<b>${esc(h?.name)}</b></a>
-          <div>${score}${m.pens ? `<div class="md-pens">Penales ${esc(m.pens)}</div>` : ''}</div>
-          <a class="md-team" href="#/team/${esc(m.awayId)}">${crest(a, 64)}<b>${esc(a?.name)}</b></a>
+          <a class="md-team" href="#/team/${esc(m.homeId)}">${crest(h, 68)}<b>${esc(h?.name)}</b></a>
+          ${score}
+          <a class="md-team" href="#/team/${esc(m.awayId)}">${crest(a, 68)}<b>${esc(a?.name)}</b></a>
         </div>
       </section>
-      <div class="md-tabs">${segmented([['summary', 'Resumen'], ['lineups', 'Alineaciones'], ['stats', 'Estadísticas'], ['info', 'Info']], tab, 'data-tab').replace('class="seg"', 'class="seg seg--full"')}</div>
-      ${body}`;
+      <div class="md-tabs">${segmented([['summary', 'Resumen'], ['lineups', 'Alineaciones'], ['stats', 'Estadísticas'], ['info', 'Info']], tab, 'data-tab', 'chips')}</div>
+      <div class="md-body">${body}</div>`;
     });
     ctx.on('click', '[data-tab]', (el) => { tab = el.dataset.tab; ctx.refresh(); });
 };
