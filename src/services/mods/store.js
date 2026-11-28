@@ -87,6 +87,14 @@ export async function saveProject(p) {
     if (state.source === 'local') await persistLocal();
     done();
 }
+/** Guarda SOLO los ajustes (`settings`) de un proyecto ya guardado. Los proyectos en marcha los reciben con api.onSettings
+    sin reiniciarse. Lo usa api.saveSettings (solo un admin; en la nube lo ven todos). */
+export async function saveProjectSettings(id, settings) {
+    guard();
+    const cur = state.projects[id];
+    if (!cur) throw new Error('Primero guardá el proyecto en el Creador (todavía está en modo prueba).');
+    await saveProject({ ...cur, settings, settingsAt: new Date().toISOString() });
+}
 export async function deleteProject(id) {
     guard();
     if (state.source === 'cloud') await remove('site_mods', 'proj:' + id);

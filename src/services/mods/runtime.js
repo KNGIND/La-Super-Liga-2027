@@ -17,6 +17,8 @@ import { ls } from '../storage/kv.js';
 import { currentProfile, isAdmin } from '../supabase/auth.js';
 import { esc } from '../../utils/dom.js';
 import { modNav, refreshNav } from './overrides.js';
+import { registerAdminTab } from './admin-tabs.js';
+import { canSaveMods, getMods, saveProjectSettings } from './store.js';
 import { isQuarantined, putInQuarantine, releaseQuarantine, safeMode } from './safe.js';
 
 const K_PENDING = 'lsl27:mods:pending';
@@ -36,7 +38,9 @@ function makeApi(rec) {
     const guard = (fn) => (...a) => { try { return fn(...a); } catch (e) { runtimeError(p.id, e); } };
     const key = (k) => `lsl27:mod:${p.id}:${k}`;
     const api = {
-        id: p.id, name: p.name, version: p.version, host: rec.host, root: rec.host, mount: p.mount, settings: p.settings ?? {},
+        id: p.id, name: p.name, version: p.version, host: rec.host, root: rec.host, mount: p.mount,
+        /** Ajustes del proyecto (se guardan con él; en la nube los ven todos). Siempre la última versión. */
+        get settings() { return rec.p.settings ?? {}; },
         data: () => getData(), status: () => getStatus(), profile: () => currentProfile(), isAdmin: () => isAdmin(),
         route: () => currentRoute(), navigate, back, toast, confirm: confirmDialog, esc, icon,
         /** Escucha eventos de la app: 'route' | 'data' | 'session' | 'prefs' | 'connection'. Se desuscribe solo al apagar el proyecto. */
@@ -45,6 +49,26 @@ function makeApi(rec) {
         interval(fn, ms) { const t = setInterval(guard(fn), Math.max(50, ms)); rec.cleanups.push(() => clearInterval(t)); return t; },
         timeout(fn, ms) { const t = setTimeout(guard(fn), ms); rec.cleanups.push(() => clearTimeout(t)); return t; },
         cleanup(fn) { rec.cleanups.push(fn); },
+        /** Avisa cuando cambian los ajustes del proyecto (los guardó un admin, en este u otro dispositivo). El proyecto NO se reinicia. */
+        onSettings(fn) { const g = guard(fn); rec.settingsFns.add(g); rec.cleanups.push(() => rec.settingsFns.delete(g)); },
+        /** Guarda los ajustes para todos. Solo admin. Devuelve una promesa (falla con un mensaje claro si no se puede). */
+        async saveSettings(next) {
+            if (!canSaveMods()) throw new Error('Solo un admin puede guardar.');
+            if (rec.preview) throw new Error('Primero guardá el proyecto en el Creador (ahora está en modo prueba).');
+            await saveProjectSettings(p.id, JSON.parse(JSON.stringify(next ?? {})));
+        },
+        /** ¿Lo guardado se comparte con todos (nube) o queda solo en este dispositivo? */
+        shared: () => getMods().source === 'cloud',
+        /** Agrega una sección al menú del panel de admin (solo la ven los admin). Devuelve el elemento donde dibujar.
+            opts: { label, icon, group: 'Personalizar', onShow: () => … (se llama cada vez que se abre la sección) } */
+        adminTab(opts = {}) {
+            const el = document.createElement('div');
+            el.className = 'mod-admintab';
+            el.dataset.mod = p.id;
+            const tab = { id: 'mod:' + p.id, label: String(opts.label || p.name), icon: opts.icon || 'puzzle', group: opts.group || 'Personalizar', el, onShow: opts.onShow, owner: p.id };
+            rec.cleanups.push(registerAdminTab(tab));
+            return el;
+        },
         css(text) { const s = document.createElement('style'); s.dataset.mod = p.id; s.textContent = String(text); document.head.appendChild(s); rec.styles.push(s); return s; },
         storage: {
             get: (k, fb = null) => ls.get(key(k), fb),
@@ -127,7 +151,7 @@ async function runCode(rec) {
 
 export async function startProject(p, { preview = false } = {}) {
     if (running.has(p.id)) await stopProject(p.id);
-    const rec = { p, cleanups: [], styles: [], host: null, url: '', logs: [], errors: 0, preview };
+    const rec = { p, cleanups: [], styles: [], host: null, url: '', logs: [], errors: 0, preview, settingsFns: new Set() };
     running.set(p.id, rec);
     const t0 = performance.now();
     ls.set(K_PENDING, { id: p.id, v: p.version, preview });
@@ -175,6 +199,8 @@ addEventListener('unhandledrejection', (ev) => { const id = idFrom(String(ev.rea
 
 /* ---------- sincronizar con lo guardado ---------- */
 const all = (projects) => [...FILE_MODS.map((f) => ({ ...f, kind: 'file', enabled: true, version: 1 })), ...Object.values(projects ?? {})];
+/** Lo que, si cambia, obliga a reiniciar el proyecto (el código y dónde se monta). Los ajustes NO reinician. */
+const codeKey = (p) => [p.version, p.js, p.css, p.html, p.mount, p.screen, p.position, JSON.stringify(p.section ?? null)].join('\u0001');
 let queue = Promise.resolve();
 /** Deja corriendo exactamente los proyectos activos. Seguro de llamar muchas veces (hace cola). */
 export function syncProjects(projects) {
@@ -189,7 +215,12 @@ export function syncProjects(projects) {
         }
         for (const [id, rec] of running) {
             const n = want.get(id);
-            if (!n || n.version !== rec.p.version || n.updatedAt !== rec.p.updatedAt || rec.preview) await stopProject(id);
+            if (!n || rec.preview || codeKey(n) !== codeKey(rec.p)) await stopProject(id); // cambió el CÓDIGO: se reinicia
+            else if (n !== rec.p) { // solo cambiaron ajustes u otros datos: se avisa sin reiniciar
+                const before = JSON.stringify(rec.p.settings ?? {});
+                rec.p = n;
+                if (JSON.stringify(n.settings ?? {}) !== before) for (const f of [...rec.settingsFns]) f(n.settings ?? {});
+            }
         }
         for (const [id, p] of want) if (!running.has(id)) await startProject(p);
     }).catch((e) => console.error('[mods]', e));
