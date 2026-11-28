@@ -32,7 +32,7 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 export function installSwipe(host) {
     const root = document.documentElement;
     let tracking = false, mode = '', busy = false;
-    let x0 = 0, y0 = 0, dx = 0, vx = 0, lastX = 0, lastT = 0;
+    let x0 = 0, y0 = 0, sy = 0, dx = 0, vx = 0, lastX = 0, lastT = 0;
     let dir = 0, next = null, pane = null, paneView = null, paneHandle = null, ready = false, W = 0, rect = null, token = 0;
     const blocked = (el) => {
         for (let n = el; n && n !== host; n = n.parentElement) {
@@ -119,6 +119,7 @@ export function installSwipe(host) {
         const t = e.touches[0];
         x0 = lastX = t.clientX;
         y0 = t.clientY;
+        sy = scrollY;
         lastT = performance.now();
         dx = vx = 0;
     }, { passive: true });
@@ -140,6 +141,12 @@ export function installSwipe(host) {
             host.style.pointerEvents = 'none';
             setDir(dx < 0 ? 1 : -1);
         }
+        // Mientras el gesto es horizontal, la página NO se mueve en vertical (antes, al ir hacia atrás el dedo
+        // suele bajar un poco y arrastraba la pantalla y la barra hacia abajo).
+        if (e.cancelable)
+            e.preventDefault();
+        if (scrollY !== sy)
+            scrollTo(0, sy);
         const now = performance.now();
         if (now - lastT > 0)
             vx = 0.8 * vx + 0.2 * ((t.clientX - lastX) / (now - lastT));
@@ -150,7 +157,7 @@ export function installSwipe(host) {
         if (!next)
             return place(dx * 0.28); // sin vecina (primera/última pestaña): resistencia elástica
         place(Math.max(-W, Math.min(W, dx)));
-    }, { passive: true });
+    }, { passive: false });
     const finish = () => {
         if (!tracking || mode !== 'h') {
             tracking = false;
