@@ -202,3 +202,43 @@ textarea.input { resize: vertical; min-height: 88px; line-height: 1.4; }
 @media (max-width: 599px) {
   .tbl--st th:nth-child(7), .tbl--st td:nth-child(7), .tbl--st th:nth-child(8), .tbl--st td:nth-child(8), .tbl--st th:nth-child(11), .tbl--st td:nth-child(11) { display: none; }
 }
+
+/* Estilo global exclusivo para todos los botones de volver */
+.icon-btn[data-act="back"] {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: rgba(34, 34, 34, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.icon-btn[data-act="back"]:hover {
+  background-color: rgba(50, 50, 50, 0.95);
+}
+
+.icon-btn[data-act="back"]:active {
+  transform: scale(0.95);
+}
+
+/* Ocultamos el SVG de arrow-left original para dibujar la flecha exacta de tu imagen */
+.icon-btn[data-act="back"] svg {
+  display: none;
+}
+
+.icon-btn[data-act="back"]::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-left: 2.5px solid #e0e0e0;
+  border-bottom: 2.5px solid #e0e0e0;
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  margin-left: 4px;
+}
