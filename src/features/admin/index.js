@@ -16,7 +16,8 @@ import { downloadText, esc, norm, pickFile } from '../../utils/dom.js';
 import { csvToRows, entityToCsv } from './csv.js';
 import { resizeImage } from '../../utils/image.js';
 import { ENTITIES, entityOf, formToValue, rowToForm } from './schemas.js';
-import { creatorHtml, installCreator, navigationDesignerHtml, installNavigationDesigner } from './creator.js';
+import { creatorHtml, installCreator } from './creator.js';
+import { modAdminTab, modAdminTabs } from '../../services/mods/admin-tabs.js';
 import { getMods, storageLabel } from '../../services/mods/store.js';
 import { safeMode } from '../../services/mods/safe.js';
 /* ---------- contraseña local ---------- */
@@ -112,16 +113,18 @@ function openEntityForm(e, original, onSaved) {
 }
 /* ---------- módulos del panel (menú tipo "consola") ----------
    Para agregar una sección al menú: sumala acá [ícono, grupo] y en tabs (más abajo). */
-const GROUPS = ['Competición', 'Equipos', 'Contenido', 'Comunidad', 'Personalizar', 'Diseño de la app en general', 'Sistema'];
+const GROUPS = ['Competición', 'Equipos', 'Contenido', 'Comunidad', 'Personalizar', 'Sistema'];
 const MODS = {
     matches: ['ball', 'Competición'], competitions: ['trophy', 'Competición'], seasons: ['calendar', 'Competición'], zones: ['award', 'Competición'],
     teams: ['shield', 'Equipos'], players: ['users', 'Equipos'],
     news: ['newspaper', 'Contenido'], channels: ['tv', 'Contenido'], sanctions: ['shield-alert', 'Contenido'], notifications: ['bell', 'Contenido'],
     predictions: ['target', 'Comunidad'], users: ['user', 'Comunidad'],
-    editor: ['pencil', 'Personalizar'], creator: ['code', 'Personalizar'], navigation: ['palette', 'Diseño de la app en general'],
+    editor: ['pencil', 'Personalizar'], creator: ['code', 'Personalizar'],
     league: ['sliders', 'Sistema'], data: ['database', 'Sistema'],
 };
 const isWide = () => matchMedia('(min-width: 900px)').matches;
+/** Ícono y grupo de un módulo del menú (los de los proyectos del Creador traen los suyos). */
+const modMeta = (t) => { const m = modAdminTab(t); return m ? [m.icon, GROUPS.includes(m.group) ? m.group : 'Personalizar'] : MODS[t]; };
 
 /* ---------- pantalla ---------- */
 const admin = (ctx) => {
@@ -153,7 +156,7 @@ const admin = (ctx) => {
         const isAdm = st.mode !== 'cloud' || prof?.role === 'admin';
         const tabs = [
             ...ENTITIES.filter(roleOk).map((e) => [e.tab, e.plural]),
-            ...(isAdm ? [['league', 'La liga'], ['predictions', 'Pronósticos'], ['editor', 'Editor en vivo'], ['creator', 'Creador'], ['navigation', 'Navegación']] : []),
+            ...(isAdm ? [['league', 'La liga'], ['predictions', 'Pronósticos'], ['editor', 'Editor en vivo'], ['creator', 'Creador'], ...modAdminTabs().map((m) => [m.id, m.label])] : []),
             ...(st.mode === 'cloud' && isAdm ? [['users', 'Usuarios y roles']] : []),
             ['data', 'Datos'],
         ];
@@ -184,8 +187,8 @@ const admin = (ctx) => {
         }
         if (tab === 'creator')
             return head + creatorHtml();
-        if (tab === 'navigation')
-            return head + navigationDesignerHtml();
+        if (tab.startsWith('mod:') && modAdminTab(tab))
+            return head + `<div class="adm-modtab" data-modtab="${esc(tab)}"></div>`;
         if (tab === 'editor') {
             const m = getMods();
             const nProj = Object.keys(m.projects).length;
@@ -238,8 +241,8 @@ const admin = (ctx) => {
         // ---- armazón de la consola: encabezado con estado, menú de módulos y contenido ----
         const title = tabs.find(([t]) => t === tab)?.[1] ?? '';
         const cnt = (t) => { const en = entityOf(t); return en ? String(d[en.table].length) : ''; };
-        const modBtn = ([t, label]) => { const [ic] = MODS[t] ?? ['sliders']; const c = cnt(t); const n = Number(c); return `<button type="button" class="adm-mod ${t === tab ? 'is-on' : ''}" data-tab="${esc(t)}" ${t === tab ? 'aria-current="page"' : ''}><span class="adm-mod__ico">${icon(ic, 20)}</span><span class="adm-mod__txt"><b>${esc(label)}</b>${c ? `<small>${esc(c)} ${n === 1 ? 'registro' : 'registros'}</small>` : ''}</span><span class="adm-mod__chev">${icon('chevron-right', 16)}</span></button>`; };
-        const side = GROUPS.map((g) => { const items = tabs.filter(([t]) => (MODS[t]?.[1] ?? 'Sistema') === g); return items.length ? `<div class="adm-group"><h4>${esc(g)}</h4><div class="adm-mods">${items.map(modBtn).join('')}</div></div>` : ''; }).join('');
+        const modBtn = ([t, label]) => { const [ic] = modMeta(t) ?? ['sliders']; const c = cnt(t); const n = Number(c); return `<button type="button" class="adm-mod ${t === tab ? 'is-on' : ''}" data-tab="${esc(t)}" ${t === tab ? 'aria-current="page"' : ''}><span class="adm-mod__ico">${icon(ic, 20)}</span><span class="adm-mod__txt"><b>${esc(label)}</b>${c ? `<small>${esc(c)} ${n === 1 ? 'registro' : 'registros'}</small>` : ''}</span><span class="adm-mod__chev">${icon('chevron-right', 16)}</span></button>`; };
+        const side = GROUPS.map((g) => { const items = tabs.filter(([t]) => (modMeta(t)?.[1] ?? 'Sistema') === g); return items.length ? `<div class="adm-group"><h4>${esc(g)}</h4><div class="adm-mods">${items.map(modBtn).join('')}</div></div>` : ''; }).join('');
         const modeLabel = { cloud: 'Nube · en vivo', legacy: 'Solo lectura', local: 'Borrador local' }[st.mode] ?? st.mode;
         const role = st.mode === 'cloud' ? (prof?.role ?? '—') : 'admin local';
         const stat = (n, l) => `<div class="adm-stat"><b>${n}</b><small>${l}</small></div>`;
@@ -254,9 +257,17 @@ const admin = (ctx) => {
         <nav class="adm-side" aria-label="Secciones del panel">${side}</nav>
         <section class="adm-main">${tab ? `<div class="adm-mainbar"><button type="button" class="adm-back" data-tab="" aria-label="Volver al menú del panel">${icon('arrow-left', 20)}<span>Panel</span></button><h2>${esc(title)}</h2></div>` : ''}${inner}</section>
       </div></div>`;
-    }, { on: ['data', 'session', 'mods', 'mods-status'], after: () => applyFilter() });
+    }, { on: ['data', 'session', 'mods', 'mods-status', 'admin-tabs'], after: () => { applyFilter(); mountModTab(); } });
     installCreator(ctx);
-    installNavigationDesigner(ctx);
+    /** Pestañas que agregan los proyectos del Creador: el contenido vive en un elemento propio que se vuelve a poner en cada dibujo. */
+    function mountModTab() {
+        const holder = ctx.el.querySelector('[data-modtab]');
+        const t = holder && modAdminTab(holder.dataset.modtab);
+        if (!t) return;
+        const first = t.el.parentElement !== holder;
+        if (first) holder.appendChild(t.el);
+        if (first || !t.shown) { t.shown = true; try { t.onShow?.(); } catch (e) { console.error('[mod ' + t.owner + ']', e); } }
+    }
     ctx.on('click', '[data-ed-open]', async () => { const { startEditor } = await import('../editor/index.js'); if (await startEditor()) ctx.navigate('/'); });
     const fresh = () => ctx.refresh();
     /** Filtra la lista sin volver a dibujarla (así el teclado no se cierra mientras escribís). */
