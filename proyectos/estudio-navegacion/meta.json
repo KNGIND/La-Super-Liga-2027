@@ -1,0 +1,5 @@
+{
+  "name": "Estudio de navegación",
+  "mount": "global",
+  "notes": "19 estilos de barra inferior (Qine Design + UI/UX Magic Vibes) con tamaño, colores, blur, efectos y animaciones. Agrega la sección «Navegación» al panel de admin. Guardar para todos = api.saveSettings."
+}
