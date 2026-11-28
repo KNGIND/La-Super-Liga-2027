@@ -242,3 +242,79 @@ textarea.input { resize: vertical; min-height: 88px; line-height: 1.4; }
   transform: rotate(45deg);
   margin-left: 4px;
 }
+
+/* =========================================================
+   MEJORA HEADER: GLASSMORPHISM + BOTONES UNIFICADOS
+   ========================================================= */
+
+/* 1. Barra superior con efecto vidrio esmerilado */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background-color: rgba(15, 15, 18, 0.72); /* Fondo oscuro translúcido */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px); /* Soporte para Safari / iOS */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Evita que el título largo desplace los botones laterales */
+.brand--title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.brand--title .brand__name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* 4. Unificación de todos los botones circulares (.icon-btn) */
+.appbar .icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e4e4e7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+}
+
+.appbar .icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.appbar .icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* Mantiene el protagonismo de tu botón de volver */
+.appbar .icon-btn[data-act="back"] {
+  width: 44px;
+  height: 44px;
+  background-color: rgba(34, 34, 34, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Ajuste sutil al indicador de notificaciones para que encaje en el círculo */
+.appbar .dot-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: 2px solid #141417;
+}
