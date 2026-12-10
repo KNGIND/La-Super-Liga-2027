@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-theme="dark" data-perf="balanced">
+<html lang="es" data-theme="dark" data-perf="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -36,7 +36,10 @@
           if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           document.documentElement.dataset.theme = t;
           var m = navigator.deviceMemory || 4, c = navigator.hardwareConcurrency || 4;
-          var perf = p.perf && p.perf !== 'auto' ? p.perf : m <= 2 || c <= 4 ? 'eco' : m >= 6 && c >= 8 ? 'ultra' : 'balanced';
+          var old = p.perf;
+          if (old === 'ultra') old = 'very-high';
+          else if (old === 'eco' || old === 'balanced') old = 'light';
+          var perf = old && old !== 'auto' ? old : m >= 6 && c >= 8 && !(navigator.connection && navigator.connection.saveData) ? 'very-high' : 'light';
           document.documentElement.dataset.perf = perf;
         } catch (e) {}
       })();
