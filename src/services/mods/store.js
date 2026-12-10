@@ -75,6 +75,16 @@ function done() { changed(); bus.emit('mods', undefined); if (state.source === '
 
 export async function saveOverrides(o) {
     guard();
+    // El header se edita aparte: el Editor en vivo nunca lo pisa.
+    o = { ...o, header: state.overrides.header };
+    if (state.source === 'cloud') await upsert('site_mods', [{ id: 'overrides', kind: 'overrides', name: 'Editor en vivo', enabled: true, version: 1, data: o }]);
+    state = { ...state, overrides: o };
+    if (state.source === 'local') await persistLocal();
+    done();
+}
+export async function saveHeader(header) {
+    guard();
+    const o = { ...state.overrides, header };
     if (state.source === 'cloud') await upsert('site_mods', [{ id: 'overrides', kind: 'overrides', name: 'Editor en vivo', enabled: true, version: 1, data: o }]);
     state = { ...state, overrides: o };
     if (state.source === 'local') await persistLocal();
