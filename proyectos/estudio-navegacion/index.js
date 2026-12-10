@@ -410,7 +410,7 @@ export default async function (api) {
     const E = effective(current()), tabs = tabsNow();
     const orig = current().style === 'original';
     if (orig) return `<div class="nxs__note">Estás usando la <b>barra original</b> de la app. Elegí un estilo de la galería para poder ajustarlo.</div>`;
-    const perf = root.dataset.perf || 'balanced';
+    const perf = root.dataset.perf || 'light';
     const perfTxt = { eco: 'ECO: en este dispositivo no se ve el desenfoque, las sombras ni las animaciones.', balanced: 'BALANCED: el desenfoque se limita a 12 px en este dispositivo.', ultra: 'ULTRA: se ve todo, con el desenfoque completo.' }[perf] ?? '';
     const secs = SECTIONS.map((s) => {
       const rows = s.rows.filter((r) => !r.s || r.s(E.e, E.pal[pv])).map((r) => ctl(r, E, tabs)).join('');
@@ -424,6 +424,7 @@ export default async function (api) {
     built = true;
     el.innerHTML = `<div class="nxs">
       <div class="nxs__sticky">
+        <button type="button" class="nxs__btn" data-nxs-act="toggle-preview">Ocultar vista previa</button>
         <div class="nxs__stage" data-nxs-stage data-pv="${pv}"><div class="nxs__lines"><i></i><i></i><i></i><i></i></div><div class="nx nx--static" data-nxs-prev></div></div>
         <div class="nxs__bar">
           <div class="nxs__seg" role="group" aria-label="Tema de la vista previa"><button type="button" data-nxs-pv="dark">Oscuro</button><button type="button" data-nxs-pv="light">Claro</button></div>
@@ -552,6 +553,13 @@ export default async function (api) {
     else if (t.dataset.ck) renderControls();
   }
   async function action(a) {
+    if (a === 'toggle-preview') {
+      const stage = $('[data-nxs-stage]');
+      stage.hidden = !stage.hidden;
+      $('[data-nxs-act="toggle-preview"]').textContent = stage.hidden ? 'Mostrar vista previa' : 'Ocultar vista previa';
+      if (!stage.hidden) paintStage();
+      return;
+    }
     if (a === 'test') { testing = true; api.navigate('/'); api.timeout(updateChip, 250); return; }
     if (a === 'save') return save();
     if (a === 'discard') { draft = null; commit(); refreshStudio(); return; }

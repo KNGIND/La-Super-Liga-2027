@@ -175,13 +175,13 @@ html.studio-mini.has-layer .nx--live { display: block; z-index: 40; }
 
 /* ---------- perfiles de rendimiento (los elige cada usuario en su dispositivo) ---------- */
 .nx { --nx-cap: 12px; }
-html[data-perf='balanced'] .nx { --nx-cap: 12px; }
-html[data-perf='ultra'] .nx { --nx-cap: 48px; }
-html[data-perf='eco'] .nx { --nx-dur: 0ms !important; }
-html[data-perf='eco'] .nx__bar, html[data-perf='eco'] .nx__bar::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
-html[data-perf='eco'] .nx__bar, html[data-perf='eco'] .nx__item, html[data-perf='eco'] .nx__ind, html[data-perf='eco'] .nx__ico { box-shadow: none; }
-html[data-perf='eco'] .nx__bar::before { display: none; }
-html[data-perf='eco'] .nx * { animation: none !important; }
+html[data-perf='light'] .nx { --nx-cap: 0px; }
+html[data-perf='very-high'] .nx { --nx-cap: 10px; }
+html[data-perf='light'] .nx { --nx-dur: 0ms !important; }
+html[data-perf='light'] .nx__bar, html[data-perf='light'] .nx__bar::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-perf='light'] .nx__bar, html[data-perf='light'] .nx__item, html[data-perf='light'] .nx__ind, html[data-perf='light'] .nx__ico { box-shadow: none; }
+html[data-perf='light'] .nx__bar::before { display: none; }
+html[data-perf='light'] .nx * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .nx, .nx * { animation: none !important; transition-duration: .01ms !important; } }
 
 /* ====================================================================
@@ -257,3 +257,8 @@ html[data-perf='eco'] .nx * { animation: none !important; }
 .nxs-chip { position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h, 70px) + var(--safe-b, 0px) + 14px); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 5px 5px 5px 12px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 600; white-space: nowrap; width: max-content; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); }
 .nxs-chip button { font: inherit; border: 0; cursor: pointer; padding: 6px 10px; white-space: nowrap; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; }
 .nxs-chip[hidden] { display: none; }
+
+/* La vista previa pertenece al flujo del editor: no debe quedarse pegada al header al desplazarse. */
+.nxs__sticky { position: static !important; top: auto !important; z-index: auto !important; }
+.nxs__stage[hidden] { display: none; }
+.nxs__sticky > .nxs__btn { justify-self: end; }
