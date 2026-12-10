@@ -9,63 +9,6 @@
   --appbar-h: 64px; /* Sincroniza la altura del header con el resto de la app */
 }
 
-.appbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 8px;
-  height: calc(var(--appbar-h) + var(--safe-t));
-  padding: var(--safe-t) var(--gutter) 0;
-  /* Blur suave tipo Epic Games Store, 100% adaptable a tema claro y oscuro */
-  background: color-mix(in srgb, var(--bg) 76%, transparent);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  transition: background 0.25s ease, border-color 0.25s ease;
-}
-
-.appbar__side {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.appbar__side--end {
-  justify-content: flex-end;
-}
-
-/* Identidad central: logo nítido + nombre bien proporcionado */
-.brand {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 0;
-  max-width: 54vw;
-  text-decoration: none;
-  color: var(--text);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.brand:active {
-  transform: scale(0.97);
-  opacity: 0.85;
-}
-
-.brand__logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  object-fit: cover; /* Evita que la imagen se estire o se vea borrosa */
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-}
-
 .brand__mark {
   display: grid;
   place-items: center;
@@ -75,18 +18,6 @@
   background: var(--accent);
   color: var(--on-accent);
   flex-shrink: 0;
-}
-
-.brand__name {
-  font: 700 1.08rem/1.15 var(--font-display);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.brand--title .brand__name {
-  font-size: 1rem;
 }
 
 /* Botones individuales separados dentro del header con animación elástica */
@@ -109,36 +40,6 @@
 
 .icon-btn:active {
   transform: scale(0.9);
-}
-
-.appbar .icon-btn {
-  width: 40px;
-  height: 40px;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  flex-shrink: 0;
-}
-
-.appbar .icon-btn:hover {
-  background: var(--card-hover);
-  border-color: var(--border-strong);
-}
-
-/* Flecha angular limpia para volver */
-.appbar .icon-btn[data-act="back"] svg {
-  display: none;
-}
-
-.appbar .icon-btn[data-act="back"]::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-left: 2.5px solid var(--text);
-  border-bottom: 2.5px solid var(--text);
-  border-radius: 1.5px;
-  transform: rotate(45deg);
-  margin-left: 4px;
 }
 
 .dot-badge {
@@ -185,9 +86,6 @@
   height: 100%;
   object-fit: cover;
 }
-
-/* En el encabezado los botones son planos (solo el icono) */
-.appbar .icon-btn { width: 40px; height: 40px; }
 .icon-btn:active { background: var(--border); transform: scale(0.94); }
 .dot-badge { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--live); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--surface); }
 .avatar { display: grid; place-items: center; width: 32px; height: 32px; margin-left: 4px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: var(--fw-bold); font-size: var(--fs-sm); }
@@ -275,3 +173,54 @@ html.has-layer .dock { display: none; }
 .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 .toast--error { background: var(--danger); color: #fff; }
 .toast--success { background: var(--success); color: #fff; }
+
+/* =========================================================
+   HEADER GENERAL (todo su estilo vive acá). Sin desenfoque ni cápsula al desplazarse.
+   Lo que cambia el admin llega como variables --h-* (components/header).
+   ========================================================= */
+.appbar {
+  position: sticky; top: 0; z-index: 30; isolation: isolate;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  height: calc(var(--h-bar, var(--appbar-h)) + var(--safe-t)); padding: var(--safe-t) var(--gutter) 0;
+}
+.appbar::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 -14px; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, var(--h-barbg, var(--bg)) 78%, transparent);
+  transition: opacity var(--dur) var(--ease);
+}
+.appbar.is-scrolled::before, .appbar.has-barbg::before { opacity: 1; }
+.appbar.has-line { border-bottom: 1px solid var(--border); }
+.appbar.no-fade::before { display: none; }
+.appbar__side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.appbar__side--end { justify-content: flex-end; }
+.brand { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; font-weight: 800; }
+.appbar.brand-left .brand { justify-content: flex-start; }
+.brand__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.brand--title { text-align: center; justify-content: center; }
+.brand__logo { flex: none; width: var(--h-img, 32px); height: var(--h-img, 32px); object-fit: cover; }
+
+.hbtn {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: var(--h-size, 44px); height: var(--h-size, 44px); border-radius: var(--h-radius, 50%);
+  background: var(--h-bg, var(--card)); color: var(--h-fg, var(--text)); border: 1px solid var(--border);
+  box-shadow: var(--h-shadow, 0 3px 12px rgba(0, 0, 0, 0.14)); transition: transform var(--dur) var(--ease-spring);
+}
+.hbtn:active { transform: scale(0.9); }
+.hbtn.avatar { margin: 0; overflow: visible; background: var(--h-bg, var(--accent)); color: var(--h-fg, #fff); }
+.hbtn.avatar .avatar__img { border-radius: inherit; }
+.hgroup { display: flex; align-items: center; padding: 2px; border-radius: var(--r-pill); background: var(--card); border: 1px solid var(--border); }
+.hgroup .hbtn { border: 0; box-shadow: none; background: var(--h-bg, transparent); }
+
+/* Botón de volver: el mismo en todo el sitio (igual al del detalle de partido) */
+.back-btn {
+  display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--card); color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14); transition: transform var(--dur) var(--ease-spring);
+}
+.back-btn:active { transform: scale(0.88); }
+
+@media (max-width: 390px) {
+  .appbar { gap: 6px; padding-inline: 10px; }
+  .appbar .hbtn { width: min(var(--h-size, 44px), 40px); height: min(var(--h-size, 44px), 40px); }
+  .appbar .hgroup .hbtn { width: min(var(--h-size, 44px), 36px); height: min(var(--h-size, 44px), 36px); }
+}
