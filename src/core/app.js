@@ -1,13 +1,13 @@
 /* ARRANQUE DE LA APP
    Orden: preferencias → armar estructura → datos (instantáneo desde caché/seed) → router → servicios en segundo plano. */
 import { renderDock, renderRail, syncActive } from '../components/navigation/index.js';
-import { renderHeader } from '../components/header/index.js';
+import { renderHeader, styleBar } from '../components/header/index.js';
+import { getHeaderConfig } from '../components/header/config.js';
 import { openDrawer } from '../components/sidebar/index.js';
 import { toast } from '../components/modals/index.js';
 import { APP, EXPERIMENTAL } from './config.js';
 import { bus } from './events.js';
 import { applyUpdate, installTvNavigation, registerServiceWorker, updateAvailable } from './lifecycle.js';
-import { installSwipe } from './navigation.js';
 import { initMods, safeMode, safeReason, startMods } from '../services/mods/index.js';
 import { applyPrefs } from './prefs.js';
 import { back, currentRoute, navigate, resolve, startRouter } from './router.js';
@@ -32,13 +32,19 @@ function shellHtml() {
     </div>
     <nav class="dock" id="dock" aria-label="Navegación principal"></nav>`;
 }
+function syncAppbarScroll() {
+    document.getElementById('appbar')?.classList.toggle('is-scrolled', window.scrollY > 12);
+}
 function renderChrome() {
     const d = getData();
     const hit = resolve(currentRoute() || '/');
     const immersive = !!hit?.feature.immersive;
+    const header = getHeaderConfig();
     // Solo se vuelve a escribir lo que cambió de verdad: reemplazar el HTML en cada cambio de pantalla
     // hacía que la barra y el encabezado parpadearan (se recreaban sus efectos de vidrio e imágenes).
-    setHtml('appbar', renderHeader({ unread: unreadCount(), initial: initialOf(), avatar: avatarUrl(), logo: d.league.logo, name: d.league.name }, immersive, hit?.feature.title ?? ''));
+    setHtml('appbar', renderHeader({ unread: unreadCount(), initial: initialOf(), avatar: avatarUrl(), logo: d.league.logo, name: d.league.name }, immersive, hit?.feature.title ?? '', header));
+    styleBar(document.getElementById('appbar'), header, immersive);
+    syncAppbarScroll();
     setHtml('dock', renderDock());
     setHtml('rail', renderRail());
 }
@@ -51,7 +57,7 @@ function setHtml(id, html) {
     if (id !== 'appbar')
         syncActive();
 }
-async function shareCurrent() {
+export async function shareCurrent() {
     const data = { title: document.title, url: location.href };
     try {
         if (navigator.share)
@@ -101,19 +107,20 @@ export async function boot() {
     await step(initMods(), 2000, 'personalizaciones');
     renderChrome();
     renderBanner();
+    window.addEventListener('scroll', syncAppbarScroll, { passive: true });
     startRouter();
     document.getElementById('splash')?.remove();
     if (needsWelcome())
         void showWelcome();
     if (EXPERIMENTAL.tvNavigation)
         installTvNavigation();
-    installSwipe(document.getElementById('pager'));
     registerServiceWorker();
     startMods();
     bus.on('data', () => { renderChrome(); renderBanner(); });
     bus.on('connection', renderBanner);
     bus.on('session', renderChrome);
     bus.on('prefs', renderChrome);
+    bus.on('mods', renderChrome);
     bus.on('route', () => { renderChrome(); syncActive(); const v = document.getElementById('view'); if (v && !document.documentElement.classList.contains('has-layer'))
         v.focus({ preventScroll: true }); });
     addEventListener('online', () => void refresh());

@@ -9,7 +9,7 @@ export const APP = {
     /** Texto corto (ej.: logo en pantallas angostas). */
     shortName: 'LSL',
     /** Versión (se muestra en "La liga"). Subila cuando publiques cambios. */
-    version: '2027.5.1',
+    version: '2027.7.0',
     /** Año/edición que aparece como subtítulo. */
     edition: '2027',
     /** Lema opcional debajo del nombre en el menú lateral. */
@@ -31,10 +31,8 @@ export const NAV = {
 export const DEFAULTS = {
     /** 'system' | 'dark' | 'light' */
     theme: 'dark',
-    /** 'auto' elige según el celular. Otros: 'eco' | 'balanced' | 'ultra' */
+    /** 'auto' elige según el dispositivo; perfiles manuales: 'light' | 'very-high'. */
     perf: 'auto',
-    /** Gestos horizontales para cambiar de pestaña. */
-    swipeNavigation: true,
     /** Mostrar solo notificaciones dentro de la app (el push real requiere OneSignal/FCM). */
     notifyMatches: true,
     notifyNews: true,
@@ -61,7 +59,7 @@ export const SCORING = {
 };
 /* ---------- FUNCIONES EXPERIMENTALES ---------- */
 export const EXPERIMENTAL = {
-    /** Animaciones Rive (solo en perfil ULTRA y si existe el archivo en public/rive/). */
+    /** Animaciones Rive (solo en Rendimiento Muy alto y si existe el archivo en public/rive/). */
     rive: true,
     /** Navegación con flechas/control remoto (TV). Se activa sola en pantallas grandes. */
     tvNavigation: true,
