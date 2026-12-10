@@ -2,6 +2,7 @@
    - Modo nube: solo entran cuentas con rol admin/editor. El servidor igual verifica cada escritura (RLS).
    - Modo local: contraseña local (protege contra curiosos, NO es seguridad real: los datos son un borrador de este dispositivo).
    - Modo legacy (app vieja): solo lectura hasta correr las migraciones. */
+import { createHeaderEditor } from './header-editor.js';
 import { bindColorFields, checkField, colorField, readForm, selectField, textArea, textField } from '../../components/inputs/index.js';
 import { emptyState, notice } from '../../components/loaders/index.js';
 import { confirmDialog, openModal, toast } from '../../components/modals/index.js';
@@ -156,7 +157,7 @@ const admin = (ctx) => {
         const isAdm = st.mode !== 'cloud' || prof?.role === 'admin';
         const tabs = [
             ...ENTITIES.filter(roleOk).map((e) => [e.tab, e.plural]),
-            ...(isAdm ? [['league', 'La liga'], ['predictions', 'Pronósticos'], ['editor', 'Editor en vivo'], ['creator', 'Creador'], ...modAdminTabs().map((m) => [m.id, m.label])] : []),
+            ...(isAdm ? [['league', 'La liga'], ['predictions', 'Pronósticos'], ['editor', 'Editor en vivo'], ['header', 'Header'], ['creator', 'Creador'], ...modAdminTabs().map((m) => [m.id, m.label])] : []),
             ...(st.mode === 'cloud' && isAdm ? [['users', 'Usuarios y roles']] : []),
             ['data', 'Datos'],
         ];
@@ -185,6 +186,8 @@ const admin = (ctx) => {
             <div class="adm-row__acts">${e.toggle ? `<input type="checkbox" class="switch" data-toggle="${esc(r.id)}" ${r[e.toggle] ? 'checked' : ''} ${ro ? 'disabled' : ''} aria-label="Activar o desactivar">` : ''}<button class="icon-btn" data-edit="${esc(r.id)}" aria-label="Editar" ${ro ? 'disabled' : ''}>${icon('pencil', 18)}</button><button class="icon-btn" data-del="${esc(r.id)}" aria-label="Borrar" ${ro ? 'disabled' : ''}>${icon('trash', 18)}</button></div></div>`;
             }).join('')}</div>` : emptyState(`No hay ${e.plural.toLowerCase()}`, 'Creá el primero con el botón de arriba.', 'database')}`;
         }
+        if (tab === 'header')
+            return head + '<div data-header-host></div>';
         if (tab === 'creator')
             return head + creatorHtml();
         if (tab.startsWith('mod:') && modAdminTab(tab))
@@ -255,10 +258,17 @@ const admin = (ctx) => {
       </section>
       <div class="adm-shell">
         <nav class="adm-side" aria-label="Secciones del panel">${side}</nav>
-        <section class="adm-main">${tab ? `<div class="adm-mainbar"><button type="button" class="adm-back" data-tab="" aria-label="Volver al menú del panel">${icon('arrow-left', 20)}<span>Panel</span></button><h2>${esc(title)}</h2></div>` : ''}${inner}</section>
+        <section class="adm-main">${tab ? `<div class="adm-mainbar"><button type="button" class="back-btn" data-tab="" aria-label="Volver al menú del panel">${icon('arrow-left', 24)}</button><h2>${esc(title)}</h2></div>` : ''}${inner}</section>
       </div></div>`;
-    }, { on: ['data', 'session', 'mods', 'mods-status', 'admin-tabs'], after: () => { applyFilter(); mountModTab(); } });
+    }, { on: ['data', 'session', 'mods', 'mods-status', 'admin-tabs'], after: () => { applyFilter(); mountModTab(); mountHeaderEditor(); } });
     installCreator(ctx);
+    // El editor vive en un elemento propio para no perder el borrador cuando el panel se redibuja.
+    let headerEditor = null;
+    function mountHeaderEditor() {
+        const host = ctx.el.querySelector('[data-header-host]');
+        if (host)
+            host.appendChild(headerEditor ??= createHeaderEditor());
+    }
     /** Pestañas que agregan los proyectos del Creador: el contenido vive en un elemento propio que se vuelve a poner en cada dibujo. */
     function mountModTab() {
         const holder = ctx.el.querySelector('[data-modtab]');
