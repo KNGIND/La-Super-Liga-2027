@@ -100,6 +100,24 @@ jobs:
             echo "::warning::No se encontró icons/icon-512.png; queda el ícono por defecto"
           fi
 
+      - name: Leer la versión de la app
+        run: |
+          # Fuente única: src/core/config.js (la misma versión que muestra la app).
+          V=$(sed -n "s/.*version: '\([0-9.]*\)'.*/\1/p" src/core/config.js | head -1)
+          if ! echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::No pude leer una versión X.Y.Z de src/core/config.js (leí: '$V')"
+            exit 1
+          fi
+          IFS=. read -r MA MI PA <<< "$V"
+          # versionCode crece con la versión: 2027.7.1 -> 202700701 (MI y PA de dos dígitos, máx. 99).
+          if [ "$MI" -gt 99 ] || [ "$PA" -gt 99 ]; then
+            echo "::error::Minor y patch deben ser menores que 100"; exit 1
+          fi
+          CODE=$((MA * 100000 + MI * 100 + PA))
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "Versión $V (versionCode $CODE)"
+
       - name: Configurar firma y versión
         run: |
           B="$RUNNER_TEMP/capbuild"
@@ -115,8 +133,8 @@ jobs:
 
           android {
               defaultConfig {
-                  versionCode ${{ github.run_number }} + 1000
-                  versionName "2027.4.${{ github.run_number }}"
+                  versionCode ${APP_VERSION_CODE}
+                  versionName "${APP_VERSION}"
               }
               signingConfigs {
                   release {
@@ -149,8 +167,8 @@ jobs:
       - name: Subir el APK
         run: |
           mkdir -p apk-out
-          cp "$RUNNER_TEMP/capbuild/android/app/build/outputs/apk/release/app-release.apk" apk-out/SuperLiga-2027.apk
+          cp "$RUNNER_TEMP/capbuild/android/app/build/outputs/apk/release/app-release.apk" "apk-out/SuperLiga-${APP_VERSION}.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: SuperLiga-APK-${{ github.run_number }}
-          path: apk-out/SuperLiga-2027.apk
+          path: apk-out/SuperLiga-*.apk
