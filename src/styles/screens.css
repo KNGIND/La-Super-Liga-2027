@@ -541,3 +541,16 @@ html[data-route='match'] .appbar { display: none; }
 
 /* 0 a 0: la barra se ve vacía, sin dar ventaja a nadie */
 .stat__bar.is-empty i, .stat__bar.is-empty i:first-child { background: var(--border-strong); }
+
+/* ---------- portada del perfil ---------- */
+.pf-banner { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(135deg, var(--accent-soft), var(--card)); border: 1px solid var(--border); }
+.pf-banner img { width: 100%; height: 100%; object-fit: cover; }
+.pf-banner__tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.pf-banner__tools .btn { background: var(--card); color: var(--text); }
+.pf-adjust { display: grid; gap: 10px; margin-top: var(--sp-3); font-size: var(--fs-sm); }
+.pf-adjust input { display: block; width: 100%; accent-color: var(--accent); }
+.pf-banner + .pf-hero, .pf-adjust + .pf-hero { margin-top: 8px; }
+.pf-banner + .pf-hero { margin-top: -56px; position: relative; pointer-events: none; }
+.pf-banner + .pf-hero > * { pointer-events: auto; }
+.pf-banner + .pf-hero .avatar { border: 4px solid var(--bg); }
+.pf-crop canvas { width: 180px; height: 180px; border-radius: 50%; justify-self: center; border: 1px solid var(--border); }
