@@ -538,3 +538,6 @@ html.has-welcome .dock { display: none; }
 /* El header general no se muestra en el detalle de partido */
 html[data-route='match'] .appbar { display: none; }
 @media (min-width: 900px) { .adm-mainbar .back-btn { display: none; } }
+
+/* 0 a 0: la barra se ve vacía, sin dar ventaja a nadie */
+.stat__bar.is-empty i, .stat__bar.is-empty i:first-child { background: var(--border-strong); }

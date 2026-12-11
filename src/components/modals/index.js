@@ -1,5 +1,6 @@
 /* Modales, hojas inferiores, confirmaciones y avisos (toast).
    En celular se abren como hoja desde abajo; en pantallas grandes, centrados. */
+import { bus } from '../../core/events.js';
 import { closeLayer, openLayer } from '../../core/layers.js';
 import { esc } from '../../utils/dom.js';
 import { icon } from '../icons.js';
@@ -57,6 +58,38 @@ export function confirmDialog(message, o = {}) {
             obs.disconnect();
         } }).observe(document.getElementById('layers'), { childList: true });
     });
+}
+/* ---------- ventana flotante ----------
+   Se superpone centrada, con scroll propio. render() se vuelve a ejecutar cuando cambian los datos. */
+export function openWindow(o) {
+    const el = document.createElement('div');
+    el.className = 'layer fwin';
+    el.innerHTML = `
+    <div class="layer__backdrop" data-close></div>
+    <section class="fwin__panel glass" role="dialog" aria-modal="true" aria-label="${esc(o.title)}">
+      <header class="fwin__head"><h2>${esc(o.title)}</h2><button class="fwin__close" data-close aria-label="Cerrar">${icon('x', 20)}</button></header>
+      <div class="fwin__body"></div>
+    </section>`;
+    const body = el.querySelector('.fwin__body');
+    let lastHtml = null;
+    const paint = () => {
+        const html = o.render();
+        if (html === lastHtml)
+            return;
+        lastHtml = html;
+        const y = body.scrollTop;
+        body.innerHTML = html;
+        body.scrollTop = y;
+    };
+    paint();
+    const offs = (o.events ?? ['data']).map((ev) => bus.on(ev, paint));
+    const layer = openLayer(el, { onClose: () => offs.forEach((off) => off()) });
+    el.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close]'))
+            return closeLayer(layer);
+        o.onClick?.(e.target, paint);
+    });
+    return layer;
 }
 /* ---------- toast ---------- */
 let toastTimer;

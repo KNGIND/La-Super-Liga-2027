@@ -76,3 +76,15 @@ html[data-perf='very-high'] .rive-slot:not(:empty) {
 html[data-perf='light'] *, html[data-perf='light'] *::before, html[data-perf='light'] *::after {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
+
+/* RENDIMIENTO MUY ALTO: tarjetas translúcidas sobre un fondo con luz suave.
+   Sin blur por tarjeta ni fondo fijo, para no sumar trabajo a la GPU al desplazarse. */
+html[data-perf='very-high'] body:not(:has(.md-hero)) {
+  background-image:
+    radial-gradient(circle 60vmin at 10% 22%, color-mix(in srgb, var(--accent) 20%, transparent), transparent),
+    radial-gradient(circle 55vmin at 92% 68%, color-mix(in srgb, var(--success) 14%, transparent), transparent);
+  background-size: 100% 100vh;
+}
+html[data-perf='very-high'] :is(.card, a.card:hover, a.card:active, .pf-tiles button, .pf-stats, .md-body .card) {
+  background-color: color-mix(in srgb, var(--card) 66%, transparent);
+}

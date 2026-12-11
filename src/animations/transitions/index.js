@@ -3,7 +3,7 @@
 import { effectivePerf, reducedMotion } from '../../core/prefs.js';
 export function withTransition(update) {
     const d = document;
-    if (d.startViewTransition && effectivePerf() === 'ultra' && !reducedMotion())
+    if (d.startViewTransition && effectivePerf() === 'very-high' && !reducedMotion())
         d.startViewTransition(update);
     else
         update();

@@ -95,6 +95,9 @@ export default function (api) {
 | `css(texto)` | Suma estilos (se quitan al apagar). |
 | `storage.get/set/del` | Memoria propia del proyecto en este dispositivo. |
 | `log(...)` | Mensajes de depuración. |
+| `settings` · `onSettings(fn)` · `saveSettings(obj)` | Ajustes del proyecto guardados en la nube (v2027.5.0). `saveSettings` lo usa un admin y lo reciben todos los dispositivos sin reiniciar el proyecto. |
+| `shared` | Objeto compartido entre proyectos. |
+| `adminTab({label, icon, group})` | Agrega una pestaña propia al panel de admin y devuelve su elemento DOM. Solo la ven los admin. |
 
 Plantillas incluidas (Nuevo proyecto → *Usar una plantilla*): **Isla dinámica** (muestra el partido en vivo o el próximo, con datos reales), **Cartel en Inicio** y **Sección nueva**.
 

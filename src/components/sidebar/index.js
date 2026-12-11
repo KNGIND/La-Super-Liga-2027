@@ -12,11 +12,10 @@ import { esc } from '../../utils/dom.js';
 import { icon } from '../icons.js';
 import { toast } from '../modals/index.js';
 const THEMES = [['light', 'Claro', 'sun'], ['dark', 'Oscuro', 'moon'], ['system', 'Sistema', 'monitor']];
-const PERFS = [['auto', 'Auto'], ['eco', 'ECO'], ['balanced', 'BALANCED'], ['ultra', 'ULTRA']];
+const PERFS = [['auto', 'Automático'], ['light', 'Ligero'], ['very-high', 'Muy alto']];
 const PERF_HINT = {
-    eco: 'Sin desenfoque, animaciones mínimas. Ideal para celulares de gama baja.',
-    balanced: 'Transiciones suaves y desenfoque solo donde aporta.',
-    ultra: 'Efectos avanzados y animaciones Rive. Para equipos potentes.',
+    light: 'Fondos sólidos, sin blur y efectos reducidos. Prioriza la fluidez.',
+    'very-high': 'Liquid Glass sutil, transparencias y transiciones completas.',
 };
 export function openDrawer() {
     const d = getData();
@@ -44,7 +43,7 @@ export function openDrawer() {
       <div class="drawer__sec">
         <h4>Apariencia</h4>
         <div class="seg seg--full">${THEMES.map(([v, t, ic]) => `<button class="seg__btn ${p.theme === v ? 'is-on' : ''}" data-theme-set="${v}">${icon(ic, 16)} ${t}</button>`).join('')}</div>
-        <h4>Rendimiento <small>${p.perf === 'auto' ? `(auto: ${effectivePerf().toUpperCase()})` : ''}</small></h4>
+        <h4>Rendimiento <small>${p.perf === 'auto' ? `(automático: ${effectivePerf() === 'very-high' ? 'Muy alto' : 'Ligero'})` : ''}</small></h4>
         <div class="seg seg--full">${PERFS.map(([v, t]) => `<button class="seg__btn ${p.perf === v ? 'is-on' : ''}" data-perf-set="${v}">${t}</button>`).join('')}</div>
         <p class="drawer__hint" data-perf-hint>${esc(PERF_HINT[effectivePerf()])}</p>
       </div>

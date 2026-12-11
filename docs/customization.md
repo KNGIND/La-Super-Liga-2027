@@ -9,7 +9,7 @@
 | **Tipografía** | `design-tokens.css` | `--font` (Inter, se carga en `index.html`; si falla usa la del sistema), `--font-display`, tamaños `--fs-*`, pesos `--fw-*` |
 | **Radios, espaciados, alturas** | `design-tokens.css` | `--r-*`, `--sp-*`, ancho de la barra lateral `--rail-w` |
 | **Duración de animaciones** | `design-tokens.css` | `--dur-fast`, `--dur`, `--dur-slow` |
-| **Efectos por perfil ECO/BALANCED/ULTRA** | `src/styles/animations.css` | Bloques `html[data-perf="eco"] (y balanced, ultra)` (blur, sombras, animaciones) |
+| **Efectos por perfil Ligero/Muy alto** | `src/styles/animations.css` | Bloques `html[data-perf="light"] y html[data-perf="very-high"]` (blur, sombras, animaciones) |
 | **Perfil predeterminado** | `src/core/config.js` → `DEFAULTS.perf` | `auto` elige según el dispositivo |
 | **Nombre de la app / edición / lema** | `src/core/config.js` → `APP` | |
 | **Pestañas de abajo y orden** | `src/core/config.js` → `NAV.tabs` | Máximo 5 recomendado |
@@ -37,7 +37,7 @@
 | **Campos del panel admin** | `src/features/admin/schemas.js` | Una entidad = un bloque; agrega columnas y validaciones |
 | **Ícono / nombre al instalar la PWA** | `public/manifest.webmanifest` y `public/icons/` | |
 | **Caché offline** | `src/sw.js` | |
-| **Animaciones Rive** | `public/rive/*.riv` + `src/animations/rive/index.js` | Solo se cargan en perfil ULTRA |
+| **Animaciones Rive** | `public/rive/*.riv` + `src/animations/rive/index.js` | Solo se cargan en Rendimiento Muy alto |
 
 ## Cambiar un color paso a paso
 1. Abrí `src/styles/design-tokens.css`.
@@ -64,16 +64,13 @@ Copiá el bloque `[data-theme='light']` de `themes.css`, cambiá el nombre y los
 | **Pantalla de bienvenida** (nombre + foto, primer inicio) | `src/components/welcome/index.js`; el estilo está en `styles/screens.css` (sección "bienvenida") |
 | **Foto de perfil** | Se guarda en el dispositivo (`services/user.js`, `setAvatar`); se cambia desde Perfil |
 | **Menú del panel de admin** (módulos y grupos) | `GROUPS` y `MODS` al principio de `features/admin/index.js` |
-| **Deslizar entre pestañas** (umbral, velocidad, duración) | `installSwipe` en `core/navigation.js`: `W * 0.33` es la distancia para completar, `0.45` la velocidad del "flick", `320` ms la animación |
-| **Liquid glass (ULTRA)** | `styles/liquid-glass.css`: `--lg-blur` (desenfoque), `--lg-fill` (transparencia), `--lg-spec` (brillo del borde). Solo actúa con el perfil ULTRA |
+| **Perfiles de rendimiento** | `src/core/prefs.js` detecta el hardware; `src/styles/animations.css` define Ligero y Muy alto. `auto` es conservador y siempre se puede elegir manualmente. |
 
 Notas: la foto de perfil queda en el dispositivo (todavía no se sube a Supabase Storage). El nombre de la bienvenida es local; la cuenta en la nube se crea desde Perfil.
 
 ## Correcciones de la v2027.3.1 (navegación)
-- **Secciones independientes**: `index.html`/`app.js` ahora envuelve el aviso (`#banner`) y la pantalla (`#view`) en `#pager`. Al deslizar, se mueven juntos como una sola pieza y la sección vecina trae su propio aviso (`.peek`).
-- **Sin parpadeo**: al completar el deslizamiento, `router.adopt()` reutiliza la pantalla ya dibujada en vez de volver a armarla. Además `renderChrome()` (en `src/core/app.js`) solo reescribe encabezado/barra si cambiaron.
-- **Barra inferior fija**: `html { overflow-x: clip }` y `.pager { overflow-x: clip }` (en `src/styles/layout.css`) impiden que las animaciones ensanchen la página y desplacen la barra.
-- **Pantalla completa (detalle de partido / noticia)**: encabezado propio con solo Volver · título · Compartir (`src/components/header/index.js`), sin buscador/avisos/perfil, sin barra inferior, sin aviso y sin gesto de cambio de pestaña. Entra deslizando desde la derecha.
+- **Navegación explícita**: el cambio entre secciones se hace desde la navegación principal o el menú; los carruseles y desplazamientos internos mantienen sus gestos.
+- **Detalle de partido**: encabezado propio, menú de opciones y ventanas flotantes para estadísticas, alineaciones y pronóstico.
 
 ## Novedades de la v2027.4.0 · Editor en vivo y Creador
 - **Admin → Personalizar → Editor en vivo**: mantené apretado cualquier elemento para moverlo, rotarlo, cambiarle tamaño/color/texto/función, y cambiá colores globales y el orden de las secciones.

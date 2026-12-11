@@ -3,7 +3,13 @@
 import { DEFAULTS, STORAGE_KEYS } from './config.js';
 import { bus } from './events.js';
 import { ls } from '../services/storage/kv.js';
-let prefs = { ...DEFAULTS, lastSeenNotifications: '', ...ls.get(STORAGE_KEYS.prefs, {}) };
+const storedPrefs = ls.get(STORAGE_KEYS.prefs, {});
+const migratePerf = (value) => {
+    if (value === 'ultra' || value === 'very-high') return 'very-high';
+    if (value === 'eco' || value === 'balanced' || value === 'light') return 'light';
+    return value === 'auto' ? 'auto' : DEFAULTS.perf;
+};
+let prefs = { ...DEFAULTS, lastSeenNotifications: '', ...storedPrefs, perf: migratePerf(storedPrefs.perf) };
 export const getPrefs = () => prefs;
 export function setPrefs(patch) {
     prefs = { ...prefs, ...patch };
@@ -11,22 +17,20 @@ export function setPrefs(patch) {
     applyPrefs();
     bus.emit('prefs', undefined);
 }
-/** Elige un perfil según el hardware. Conservador: ante la duda, BALANCED o ECO. */
+/** Detección conservadora: equipos modestos o desconocidos usan el perfil ligero. */
 export function detectPerf() {
     const nav = navigator;
     const mem = nav.deviceMemory ?? 4;
-    const cores = navigator.hardwareConcurrency ?? 4;
-    const saveData = navigator.connection?.saveData;
-    if (saveData || mem <= 2 || cores <= 4)
-        return 'eco';
-    if (mem >= 6 && cores >= 8)
-        return 'ultra';
-    return 'balanced';
+    const cores = nav.hardwareConcurrency ?? 4;
+    const saveData = nav.connection?.saveData;
+    if (saveData || mem <= 4 || cores <= 4) return 'light';
+    if (mem >= 6 && cores >= 8) return 'very-high';
+    return 'light';
 }
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function effectivePerf() {
     const p = prefs.perf === 'auto' ? detectPerf() : prefs.perf;
-    return reducedMotion() && p === 'ultra' ? 'balanced' : p;
+    return p;
 }
 export function effectiveTheme() {
     if (prefs.theme === 'system')

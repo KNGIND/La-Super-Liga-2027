@@ -28,10 +28,9 @@ table { border-collapse: collapse; width: 100%; }
 
 .num, .mc__score, td.n { font-variant-numeric: tabular-nums; }
 
-/* Barras de scroll discretas */
-* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
+/* Ocultamos solo la representación visual de las barras; el desplazamiento sigue activo. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
 [hidden] { display: none !important; }
 .ico { flex: none; }

@@ -67,9 +67,9 @@ Menú y modales empujan una entrada al historial; el botón atrás de Android ci
 
 ## Rendimiento
 - Cada pantalla es un *chunk* que se descarga al visitarla (`import()` dinámico).
-- Efectos pesados (blur, sombras, animaciones) dependen de `<html data-perf>`; `auto` elige ECO en equipos de pocos núcleos/memoria.
+- Efectos (blur, sombras, animaciones) dependen de `<html data-perf>`: `light` reduce efectos y `very-high` activa Liquid Glass sutil. `auto` es conservador y usa Ligero en equipos modestos o desconocidos.
 - `prefers-reduced-motion` desactiva animaciones.
-- Rive solo se descarga en ULTRA y solo si existe el `.riv`.
+- Rive solo se descarga en Rendimiento Muy alto y solo si existe el `.riv`.
 
 ## Decisiones
 - **JavaScript puro, sin compilación**: lo que editás en Acode es exactamente lo que corre en el navegador. Los imports llevan la extensión (`import { x } from '../../core/config.js'`) y no hay alias `@/`. Los tipos de datos están documentados en `src/types/index.d.ts`.

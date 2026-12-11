@@ -1,10 +1,15 @@
-/* DETALLE DE PARTIDO — pantalla completa: resumen, alineaciones, estadísticas e info. */
-import { segmented } from '../../components/buttons/index.js';
+/* DETALLE DE PARTIDO — resumen del encuentro con encabezado propio.
+   Estadísticas, Alineaciones y Predicción se abren en ventanas flotantes desde el menú ⋮. */
 import { crest } from '../../components/cards/crest.js';
 import { statusBadge } from '../../components/cards/match-card.js';
+import { predictionCard, predictionOutcome, stepScore, submitPrediction } from '../../components/cards/prediction-card.js';
 import { icon } from '../../components/icons.js';
 import { emptyState } from '../../components/loaders/index.js';
+import { openWindow } from '../../components/modals/index.js';
+import { shareCurrent } from '../../core/app.js';
+import { closeLayer, openLayer } from '../../core/layers.js';
 import { getData } from '../../services/data/index.js';
+import { getPredictions, isOpen } from '../../services/data/predictions.js';
 import { channel, competitionById, team } from '../../services/data/selectors.js';
 import { esc } from '../../utils/dom.js';
 import { dateTime } from '../../utils/format.js';
@@ -44,8 +49,9 @@ function stats(m) {
         ['Tarjetas rojas', count('home', (t) => t === 'red'), count('away', (t) => t === 'red')],
     ];
     return `<div class="card card--pad">${rows.map(([l, a, b]) => {
-        const tot = a + b || 1;
-        return `<div class="stat"><b>${a}</b><div class="stat__mid"><span>${l}</span><div class="stat__bar"><i style="flex:${a / tot || 0.0001}"></i><i style="flex:${b / tot || 0.0001}"></i></div></div><b>${b}</b></div>`;
+        const tot = a + b;
+        const flex = (v) => (tot ? v / tot || 0.0001 : 1);
+        return `<div class="stat"><b>${a}</b><div class="stat__mid"><span>${l}</span><div class="stat__bar ${tot ? '' : 'is-empty'}"><i style="flex:${flex(a)}"></i><i style="flex:${flex(b)}"></i></div></div><b>${b}</b></div>`;
     }).join('')}</div><p class="faint mt-3"><small>Estadísticas calculadas a partir de los eventos cargados del partido.</small></p>`;
 }
 function info(d, m) {
@@ -71,13 +77,111 @@ function info(d, m) {
   </a>`;
 }
 
+const findMatch = (id) => getData().matches.find((x) => x.id === id);
+const shortName = (t) => (t?.short || '').slice(0, 3).toUpperCase();
+
+const WINDOWS = {
+    stats: (id) => openWindow({ title: 'Estadísticas', render: () => { const m = findMatch(id); return m ? stats(m) : ''; } }),
+    lineups: (id) => openWindow({
+        title: 'Alineaciones',
+        render: () => {
+            const d = getData(), m = findMatch(id);
+            return (m && pitch(d, m, 'home') + pitch(d, m, 'away')) || emptyState('Alineaciones sin cargar', 'Todavía no se publicaron los titulares.', 'clipboard');
+        },
+    }),
+    prediction: (id) => {
+        const draft = {};
+        return openWindow({
+            title: 'Predicción',
+            events: ['data', 'predictions', 'session'],
+            render: () => {
+                const d = getData(), m = findMatch(id);
+                if (!m)
+                    return '';
+                if (isOpen(m))
+                    return predictionCard(d, m, draft);
+                const mine = getPredictions()[id];
+                return mine ? `<div class="card pred">${predictionOutcome(d, m, mine)}</div>` : emptyState('Pronóstico cerrado', 'Se puede pronosticar hasta que empieza el partido.', 'target');
+            },
+            onClick: (t, repaint) => {
+                const st = t.closest('[data-step]');
+                if (st) {
+                    stepScore(draft, st.dataset.step);
+                    return repaint();
+                }
+                const sv = t.closest('[data-save]');
+                if (sv)
+                    void submitPrediction(draft, sv.dataset.save);
+            },
+        });
+    },
+};
+
+const MENU = [
+    ['stats', 'bar-chart', 'Estadísticas'],
+    ['chat', 'send', 'Chat', true],
+    ['prediction', 'target', 'Predicción'],
+    ['noshow', 'shield-alert', 'Avisar que el rival no se presentó', true],
+    ['lineups', 'users', 'Alineaciones'],
+    ['share', 'share', 'Compartir'],
+];
+
+function openMenu(matchId) {
+    const el = document.createElement('div');
+    el.className = 'layer md-menu';
+    el.innerHTML = `
+    <div class="layer__backdrop" data-close></div>
+    <div class="md-menu__panel glass" role="menu" aria-label="Opciones del partido">${MENU.map(([id, ic, label, soon]) => `
+      <button class="md-menu__item" role="menuitem" data-opt="${id}" ${soon ? 'disabled' : ''}>${icon(ic, 20)}<span>${label}</span>${soon ? '<small>Próximamente</small>' : ''}</button>`).join('')}
+    </div>`;
+    // La ventana se abre recién cuando el menú terminó de salir del historial (si no, "atrás" se desordena).
+    let next = null;
+    const layer = openLayer(el, { onClose: () => next?.() });
+    el.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close]'))
+            return closeLayer(layer);
+        const b = e.target.closest('[data-opt]');
+        if (!b || b.disabled)
+            return;
+        const opt = b.dataset.opt;
+        if (opt === 'share')
+            void shareCurrent();
+        else
+            next = () => WINDOWS[opt]?.(matchId);
+        closeLayer(layer);
+    });
+}
+
+function topBar(h, a, scrolled) {
+    const label = shortName(h) && shortName(a) ? `${esc(shortName(h))} <i>VS</i> ${esc(shortName(a))}` : 'Partido';
+    return `<header class="md-bar ${scrolled ? 'is-scrolled' : ''}">
+        <button class="md-fab glass" data-act="back" aria-label="Volver">${icon('arrow-left', 24)}</button>
+        <div class="md-capsule glass" aria-hidden="${!scrolled}">${label}</div>
+        ${h || a ? `<button class="md-fab glass" data-md-menu aria-label="Opciones del partido" aria-haspopup="menu">${icon('more-vertical', 24)}</button>` : '<span></span>'}
+      </header>`;
+}
+
 const detail = (ctx) => {
-    let tab = 'summary';
+    let scrolled = false, observer = null;
+    const watch = (el) => {
+        observer?.disconnect();
+        const mark = el.querySelector('.md-sentinel');
+        if (!mark)
+            return;
+        observer = new IntersectionObserver(([entry]) => {
+            scrolled = !entry.isIntersecting && entry.boundingClientRect.top < innerHeight / 2;
+            el.querySelector('.md-bar')?.classList.toggle('is-scrolled', scrolled);
+            el.querySelector('.md-capsule')?.setAttribute('aria-hidden', String(!scrolled));
+        });
+        observer.observe(mark);
+    };
+    ctx.listen(() => observer?.disconnect());
+
     ctx.view(() => {
         const d = getData();
-        const m = d.matches.find((x) => x.id === ctx.params.id);
+        const m = findMatch(ctx.params.id);
         if (!m)
-            return emptyState('No encontramos el partido', 'Puede que se haya eliminado.', 'calendar', '<a class="btn btn--primary" href="#/matches">Ver partidos</a>');
+            return topBar(null, null, false) + emptyState('No encontramos el partido', 'Puede que se haya eliminado.', 'calendar', '<a class="btn btn--primary" href="#/matches">Ver partidos</a>');
         const h = team(d, m.homeId), a = team(d, m.awayId);
         const comp = competitionById(d, m.competitionId);
 
@@ -95,33 +199,28 @@ const detail = (ctx) => {
                  ${m.pens ? `<div class="md-pens">Penales ${esc(m.pens)}</div>` : `<div class="md-status">${statusBadge(m)}</div>`}
                </div>`;
 
-        // Si está en Resumen y el partido no empezó, mostramos la ficha de detalles abajo para que no quede vacío
-        const summaryBody = (m.status === 'upcoming' && !m.events.length)
-            ? `${summary(m)}<h3 class="section__title mt-4 mb-2">Detalles del encuentro</h3>${info(d, m)}`
-            : summary(m);
-
-        const body = tab === 'summary' ? summaryBody
-            : tab === 'lineups' ? (pitch(d, m, 'home') + pitch(d, m, 'away') || emptyState('Alineaciones sin cargar', 'Todavía no se publicaron los titulares.', 'clipboard'))
-                : tab === 'stats' ? stats(m) : info(d, m);
-
-        // Variables CSS para los colores del fondo (puedes fijar los tuyos en CSS o usar los de los equipos)
+        // Antes de empezar no hay nada que contar: van directo los detalles.
+        const events = m.status === 'upcoming' && !m.events.length
+            ? '' : `<h3 class="section__title mb-2">Lo que pasó</h3>${summary(m)}`;
         const heroColors = `--hero-c1: ${esc(h?.color || '#10b981')}; --hero-c2: ${esc(a?.color || '#3b82f6')};`;
 
         return `
+      ${topBar(h, a, scrolled)}
       <section class="md-hero" style="${heroColors}">
         <div class="md-hero__meta">
           <span class="chip">${esc(comp?.name)}</span>
           ${m.round ? `<span class="chip">${esc(m.round)}</span>` : ''}
         </div>
+        <div class="md-sentinel" aria-hidden="true"></div>
         <div class="md-hero__row">
           <a class="md-team" href="#/team/${esc(m.homeId)}">${crest(h, 68)}<b>${esc(h?.name)}</b></a>
           ${score}
           <a class="md-team" href="#/team/${esc(m.awayId)}">${crest(a, 68)}<b>${esc(a?.name)}</b></a>
         </div>
       </section>
-      <div class="md-tabs">${segmented([['summary', 'Resumen'], ['lineups', 'Alineaciones'], ['stats', 'Estadísticas'], ['info', 'Info']], tab, 'data-tab', 'chips')}</div>
-      <div class="md-body">${body}</div>`;
-    });
-    ctx.on('click', '[data-tab]', (el) => { tab = el.dataset.tab; ctx.refresh(); });
+      <div class="md-body">${events}<h3 class="section__title mt-4 mb-2">Detalles del encuentro</h3>${info(d, m)}</div>`;
+    }, { after: watch });
+
+    ctx.on('click', '[data-md-menu]', () => openMenu(ctx.params.id));
 };
 export default detail;

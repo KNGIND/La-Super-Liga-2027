@@ -16,15 +16,21 @@ export function createScreen(el, params, query, nav) {
     let opts = {};
     let raf = 0;
     let alive = true;
-    const paint = () => {
+    let lastHtml = null;
+    // onlyIfChanged: los avisos de datos llegan en cada consulta (20–90 s); si la pantalla quedaría igual, no se toca.
+    const paint = (onlyIfChanged) => {
         if (!alive || !renderFn)
             return;
+        const html = renderFn();
+        if (onlyIfChanged === true && html === lastHtml)
+            return opts.after?.(el);
+        lastHtml = html;
         const active = document.activeElement;
         const keepFocus = active && el.contains(active) && active.id ? active.id : '';
         // Al redibujar se pierde el scroll de las listas horizontales (pestañas, fechas, carruseles):
         // lo guardamos y lo devolvemos, y nos aseguramos de que el elemento activo quede visible.
         const strips = [...el.querySelectorAll('.seg, .datestrip, .carousel, .adm-chips')].map((n) => n.scrollLeft);
-        el.innerHTML = renderFn();
+        el.innerHTML = html;
         el.querySelectorAll('.seg, .datestrip, .carousel, .adm-chips').forEach((n, i) => {
             if (strips[i] != null)
                 n.scrollLeft = strips[i];
@@ -38,7 +44,7 @@ export function createScreen(el, params, query, nav) {
     };
     const schedule = () => {
         cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(paint);
+        raf = requestAnimationFrame(() => paint(true));
     };
     const ctx = {
         el, params, query,
@@ -49,7 +55,7 @@ export function createScreen(el, params, query, nav) {
             for (const ev of o.on ?? ['data'])
                 cleanups.push(bus.on(ev, schedule));
         },
-        refresh: paint,
+        refresh: () => paint(),
         on(type, selector, fn) {
             cleanups.push(delegate(el, type, selector, fn));
         },

@@ -10,6 +10,7 @@ App web (PWA) hecha con **HTML + CSS + JavaScript (módulos nativos, sin framewo
 | [customization.md](customization.md) | **"¿Dónde cambio X?"** — colores, textos, navegación, tarjetas… |
 | [architecture.md](architecture.md) | Cómo está organizado el código y cómo agregar una sección |
 | [components.md](components.md) | Componentes compartidos (tarjetas, botones, modales…) |
+| [estudio-navegacion.md](estudio-navegacion.md) | **Estudio de navegación**: 19 estilos de barra inferior y cómo personalizarla para todos los usuarios |
 | [editor-y-creador.md](editor-y-creador.md) | **Editor en vivo** (pulsación larga) y **Creador de proyectos** (pegar código), modo seguro |
 | [conectar-supabase-firebase-github.md](conectar-supabase-firebase-github.md) | **Paso a paso**: Supabase (SQL 001–005, primer admin), GitHub, APK y Firebase |
 | [admin.md](admin.md) | Panel de administración: pestañas, roles, importar/exportar CSV |
