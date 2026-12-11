@@ -9,9 +9,12 @@ const K_PROFILE = 'user:local';
 const K_ACT = 'user:activity';
 let local = { name: '', avatar: '', welcomed: false, favoriteTeams: [], favoritePlayers: [] };
 let activity = [];
+const K_BANNER = 'user:banner';
+let banner = null;
 export async function initUser() {
     local = { ...local, ...(await kvGet(K_PROFILE, {})) };
     activity = await kvGet(K_ACT, []);
+    banner = await kvGet(K_BANNER, null);
     bus.emit('session', undefined);
 }
 const cloud = () => BACKEND.enabled && isLoggedIn() && !!currentProfile();
@@ -28,6 +31,16 @@ export async function setAvatar(url) {
     await kvSet(K_PROFILE, local);
     bus.emit('session', undefined);
 }
+/** Portada del perfil (en este dispositivo): imagen, acercamiento, posición y alto. */
+export const getBanner = () => banner;
+export async function setBanner(value) {
+    await kvSet(K_BANNER, value);
+    banner = value;
+}
+/** Original de la foto de perfil y su encuadre, para poder volver a ajustarla. */
+const K_SOURCE = 'user:avatar-src';
+export const getAvatarSource = () => kvGet(K_SOURCE, null);
+export const setAvatarSource = (value) => kvSet(K_SOURCE, value);
 export async function finishWelcome(name, avatar) {
     local = { ...local, name: name.trim().slice(0, 20), avatar: avatar || local.avatar || '', welcomed: true };
     await kvSet(K_PROFILE, local);
