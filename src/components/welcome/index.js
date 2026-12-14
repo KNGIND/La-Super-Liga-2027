@@ -23,9 +23,9 @@ export function showWelcome() {
             el.innerHTML = `<form class="welcome__card" data-name novalidate>
         <span class="welcome__logo">${icon('zap', 30)}</span>
         <h1>Bienvenido a La Súper Liga</h1>
-        <p>Elegí tu nombre de usuario. Es el que van a ver en pronósticos y ranking.</p>
+        <p>Elegí tu nombre de usuario, esto te va a servir como cuenta</p>
         <label class="field"><span class="field__label">Nombre de usuario</span>
-          <input class="input" name="name" value="${esc(name)}" maxlength="20" autocomplete="nickname" autocapitalize="words" placeholder="Ej.: Tiziano10" required></label>
+          <input class="input" name="name" value="${esc(name)}" maxlength="20" autocomplete="nickname" autocapitalize="words" placeholder="Ej.: Tiziano y noah son unos mancos, jaja" required></label>
         <p class="form-error" data-err hidden></p>
         <button class="btn btn--primary btn--block" type="submit">Continuar</button>
         <small class="welcome__hint">Entre 3 y 20 caracteres: letras, números, espacios, punto, guion.</small>
