@@ -3,6 +3,7 @@
 import { NAV } from './config.js';
 import { bus } from './events.js';
 import { closeAllLayers, hasLayers } from './layers.js';
+import { enterView } from '../animations/transitions/index.js';
 import { createScreen } from './screen.js';
 import { FEATURES } from '../features/registry.js';
 const routes = FEATURES.map((feature) => {
@@ -109,7 +110,6 @@ async function render() {
         bus.emit('route', path);
         return;
     }
-    view.classList.remove('view--in');
     view.innerHTML = `<div class="skeleton-screen" aria-busy="true"><div class="sk sk--title"></div><div class="sk sk--card"></div><div class="sk sk--card"></div><div class="sk sk--card"></div></div>`;
     document.title = `${hit.feature.title} · La Súper Liga`;
     try {
@@ -122,8 +122,7 @@ async function render() {
         await mod.default(handle.ctx);
         if (my !== token)
             return;
-        void view.offsetWidth;
-        view.classList.add('view--in');
+        enterView(view);
         scrollTo(0, isBack ? scrollMemo.get(path) ?? 0 : 0);
     }
     catch (e) {

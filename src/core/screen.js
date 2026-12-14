@@ -10,6 +10,7 @@
    Todo lo que registres con ctx.on / ctx.listen se limpia solo al salir de la pantalla. */
 import { bus } from './events.js';
 import { delegate } from '../utils/dom.js';
+const STRIPS = '.seg, .datestrip, .carousel, .adm-chips';
 export function createScreen(el, params, query, nav) {
     const cleanups = [];
     let renderFn = null;
@@ -28,16 +29,21 @@ export function createScreen(el, params, query, nav) {
         const active = document.activeElement;
         const keepFocus = active && el.contains(active) && active.id ? active.id : '';
         // Al redibujar se pierde el scroll de las listas horizontales (pestañas, fechas, carruseles):
-        // lo guardamos y lo devolvemos, y nos aseguramos de que el elemento activo quede visible.
-        const strips = [...el.querySelectorAll('.seg, .datestrip, .carousel, .adm-chips')].map((n) => n.scrollLeft);
+        // lo guardamos y lo devolvemos. Primero se LEE todo y recién después se ESCRIBE (un solo cálculo de layout).
+        const strips = [...el.querySelectorAll(STRIPS)];
+        const saved = strips.map((n) => n.scrollLeft);
         el.innerHTML = html;
-        el.querySelectorAll('.seg, .datestrip, .carousel, .adm-chips').forEach((n, i) => {
-            if (strips[i] != null)
-                n.scrollLeft = strips[i];
-            const on = n.querySelector('.is-on');
-            if (on && (on.offsetLeft < n.scrollLeft || on.offsetLeft + on.offsetWidth > n.scrollLeft + n.clientWidth))
-                n.scrollLeft = on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;
-        });
+        const fresh = [...el.querySelectorAll(STRIPS)];
+        if (fresh.length) {
+            const next = fresh.map((n, i) => {
+                let x = saved[i] ?? 0;
+                const on = n.querySelector('.is-on');
+                if (on && (on.offsetLeft < x || on.offsetLeft + on.offsetWidth > x + n.clientWidth))
+                    x = on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2;
+                return x;
+            });
+            fresh.forEach((n, i) => { n.scrollLeft = next[i]; });
+        }
         if (keepFocus)
             document.getElementById(keepFocus)?.focus({ preventScroll: true });
         opts.after?.(el);

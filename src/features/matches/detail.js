@@ -9,6 +9,8 @@ import { openWindow } from '../../components/modals/index.js';
 import { shareCurrent } from '../../core/app.js';
 import { closeLayer, openLayer } from '../../core/layers.js';
 import { getData } from '../../services/data/index.js';
+import { isAdmin } from '../../services/supabase/auth.js';
+import { openPushWindow } from './push-window.js';
 import { getPredictions, isOpen } from '../../services/data/predictions.js';
 import { channel, competitionById, team } from '../../services/data/selectors.js';
 import { esc } from '../../utils/dom.js';
@@ -81,6 +83,7 @@ const findMatch = (id) => getData().matches.find((x) => x.id === id);
 const shortName = (t) => (t?.short || '').slice(0, 3).toUpperCase();
 
 const WINDOWS = {
+    push: (id) => { const m = findMatch(id); if (m) openPushWindow(m); },
     stats: (id) => openWindow({ title: 'Estadísticas', render: () => { const m = findMatch(id); return m ? stats(m) : ''; } }),
     lineups: (id) => openWindow({
         title: 'Alineaciones',
@@ -123,15 +126,18 @@ const MENU = [
     ['prediction', 'target', 'Predicción'],
     ['noshow', 'shield-alert', 'Avisar que el rival no se presentó', true],
     ['lineups', 'users', 'Alineaciones'],
+    ['push', 'bell', 'Agregar notificación push', false, true],
     ['share', 'share', 'Compartir'],
 ];
 
 function openMenu(matchId) {
+    const adminOnly = !isAdmin();
+    const items = MENU.filter(([id, , , , admin]) => !(admin && adminOnly && id === 'push'));
     const el = document.createElement('div');
     el.className = 'layer md-menu';
     el.innerHTML = `
     <div class="layer__backdrop" data-close></div>
-    <div class="md-menu__panel glass" role="menu" aria-label="Opciones del partido">${MENU.map(([id, ic, label, soon]) => `
+    <div class="md-menu__panel glass" role="menu" aria-label="Opciones del partido">${items.map(([id, ic, label, soon]) => `
       <button class="md-menu__item" role="menuitem" data-opt="${id}" ${soon ? 'disabled' : ''}>${icon(ic, 20)}<span>${label}</span>${soon ? '<small>Próximamente</small>' : ''}</button>`).join('')}
     </div>`;
     // La ventana se abre recién cuando el menú terminó de salir del historial (si no, "atrás" se desordena).

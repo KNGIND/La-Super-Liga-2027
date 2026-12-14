@@ -33,7 +33,10 @@ function shellHtml() {
     <nav class="dock" id="dock" aria-label="Navegación principal"></nav>`;
 }
 function syncAppbarScroll() {
-    document.getElementById('appbar')?.classList.toggle('is-scrolled', window.scrollY > 12);
+    const bar = document.getElementById('appbar');
+    const on = window.scrollY > 12;
+    if (bar && bar.classList.contains('is-scrolled') !== on) // solo toca el DOM cuando cambia
+        bar.classList.toggle('is-scrolled', on);
 }
 function renderChrome() {
     const d = getData();
@@ -108,6 +111,7 @@ export async function boot() {
     renderChrome();
     renderBanner();
     window.addEventListener('scroll', syncAppbarScroll, { passive: true });
+    document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('is-hidden', document.hidden));
     startRouter();
     document.getElementById('splash')?.remove();
     if (needsWelcome())

@@ -60,7 +60,7 @@ body:has(.md-hero) {
 }
 .md-bar.is-scrolled::before { opacity: 0.94; }
 .glass { background: color-mix(in srgb, var(--card) 72%, transparent); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); }
-html[data-perf='very-high'] .glass { -webkit-backdrop-filter: saturate(1.3) blur(8px); backdrop-filter: saturate(1.3) blur(8px); }
+html[data-perf='very-high'] .glass { -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); }
 html[data-perf='light'] .glass { background: var(--card); }
 .md-fab { pointer-events: auto; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--text); transition: transform var(--dur) var(--ease-spring); }
 .md-fab:active { transform: scale(0.88); }

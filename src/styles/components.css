@@ -203,3 +203,9 @@ textarea.input { resize: vertical; min-height: 88px; line-height: 1.4; }
   .tbl--st th:nth-child(7), .tbl--st td:nth-child(7), .tbl--st th:nth-child(8), .tbl--st td:nth-child(8), .tbl--st th:nth-child(11), .tbl--st td:nth-child(11) { display: none; }
 
 }
+
+/* ---------- Scroll: lo que está lejos de la pantalla no se calcula ni se pinta ---------- */
+/* "auto" en contain-intrinsic-size recuerda el alto real una vez dibujado (el scroll no salta). */
+.view .section:not(:has(.searchbar, .adm-side, .nxs)) { content-visibility: auto; contain-intrinsic-size: auto 360px; overflow-clip-margin: 12px; }
+.view .stack > .card:nth-child(n+4) { content-visibility: auto; contain-intrinsic-size: auto 150px; overflow-clip-margin: 12px; }
+.mc--row { contain: layout style; }

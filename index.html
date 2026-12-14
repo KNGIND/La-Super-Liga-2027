@@ -58,6 +58,19 @@
     <div id="layers"></div>
     <div id="splash"><i></i></div>
     <noscript><p style="padding:24px;font-family:system-ui">La Súper Liga necesita JavaScript para funcionar.</p></noscript>
+    <script>
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(function (OneSignal) {
+        OneSignal.init({
+          appId: 'c7dc80b7-f255-45c8-aaf8-9ed4e90aeb4f',
+          serviceWorkerPath: 'sw.js',
+          serviceWorkerParam: { scope: '/' },
+          autoPrompt: false,
+          allowLocalhostAsSecureOrigin: true
+        });
+      });
+    </script>
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>

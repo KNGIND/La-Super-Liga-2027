@@ -9,7 +9,7 @@ import { isLive, sortedMatches, standings, team, topScorers, zoneAt } from '../.
 import { favoriteTeams, userName } from '../../services/user.js';
 import { esc } from '../../utils/dom.js';
 import { ts } from '../../utils/format.js';
-import { mountRive } from '../../animations/rive/index.js';
+import { attachRive } from '../../animations/rive/index.js';
 const head = (title, href, label = 'Ver todo') => `<div class="section__head"><h3>${esc(title)}</h3><a class="section__link" href="${href}">${label} ${icon('chevron-right', 14)}</a></div>`;
 function miniTable(d) {
     const fav = favoriteTeams();
@@ -19,8 +19,8 @@ function miniTable(d) {
         .join('')}</tbody></table></div>`;
 }
 const home = (ctx) => {
-    let stopRive = null;
-    ctx.listen(() => stopRive?.());
+    let rive = null;
+    ctx.listen(() => rive?.stop());
     ctx.view(() => {
         const d = getData();
         if (!d.teams.length)
@@ -56,7 +56,6 @@ const home = (ctx) => {
         <div class="kpis"><div class="card kpi"><b>${d.teams.length}</b><small>Equipos</small></div><div class="card kpi"><b>${played}</b><small>Jugados</small></div><div class="card kpi"><b>${goals}</b><small>Goles</small></div></div>
       </section>
       <div class="two-col mt-4"><div>${left}</div><div>${right}</div></div>`;
-    }, { after: (el) => { const slot = el.querySelector('[data-rive]'); stopRive?.(); if (slot)
-            void mountRive(slot, 'hero.riv').then((f) => (stopRive = f)); } });
+    }, { after: (el) => { const slot = el.querySelector('[data-rive]'); if (!slot) { rive?.stop(); rive = null; return; } if (rive) rive.rehost(slot); else rive = attachRive(slot, 'hero.riv'); } });
 };
 export default home;

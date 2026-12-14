@@ -87,8 +87,11 @@ export function openWindow(o) {
     el.addEventListener('click', (e) => {
         if (e.target.closest('[data-close]'))
             return closeLayer(layer);
-        o.onClick?.(e.target, paint);
+        o.onClick?.(e.target, paint, layer);
     });
+    // Los campos conservan lo escrito: no se repintan mientras se escribe (solo se guarda el borrador).
+    el.addEventListener('input', (e) => o.onInput?.(e.target));
+    el.addEventListener('change', (e) => o.onInput?.(e.target));
     return layer;
 }
 /* ---------- toast ---------- */

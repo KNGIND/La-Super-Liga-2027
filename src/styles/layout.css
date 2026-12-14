@@ -203,7 +203,7 @@ html.has-layer .dock { display: none; }
   position: relative; display: grid; place-items: center; flex: none;
   width: var(--h-size, 44px); height: var(--h-size, 44px); border-radius: var(--h-radius, 50%);
   background: var(--h-bg, var(--card)); color: var(--h-fg, var(--text)); border: 1px solid var(--border);
-  box-shadow: var(--h-shadow, 0 3px 12px rgba(0, 0, 0, 0.14)); transition: transform var(--dur) var(--ease-spring);
+  box-shadow: var(--h-shadow, 0 2px 6px rgba(0, 0, 0, 0.16)); transition: transform var(--dur) var(--ease-spring);
 }
 .hbtn:active { transform: scale(0.9); }
 .hbtn.avatar { margin: 0; overflow: visible; background: var(--h-bg, var(--accent)); color: var(--h-fg, #fff); }
@@ -215,7 +215,7 @@ html.has-layer .dock { display: none; }
 .back-btn {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%;
   background: var(--card); color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14); transition: transform var(--dur) var(--ease-spring);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); transition: transform var(--dur) var(--ease-spring);
 }
 .back-btn:active { transform: scale(0.88); }
 

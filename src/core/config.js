@@ -9,7 +9,7 @@ export const APP = {
     /** Texto corto (ej.: logo en pantallas angostas). */
     shortName: 'LSL',
     /** Versión (se muestra en "La liga"). Subila cuando publiques cambios. */
-    version: '2027.8.1',
+    version: '2027.11.0',
     /** Año/edición que aparece como subtítulo. */
     edition: '2027',
     /** Lema opcional debajo del nombre en el menú lateral. */
@@ -67,6 +67,12 @@ export const EXPERIMENTAL = {
     secretAdminTap: true,
 };
 /* ---------- BACKEND ---------- */
+/* OneSignal (notificaciones push). El App ID es público; la REST API Key NUNCA va acá:
+   vive como secreto en Supabase y la usa la Edge Function send-push. */
+export const ONESIGNAL = {
+    appId: 'c7dc80b7-f255-45c8-aaf8-9ed4e90aeb4f',
+};
+
 export const BACKEND = {
     /* Conexión a Supabase. La clave "anon" es PÚBLICA por diseño (la seguridad la dan las políticas RLS).
        NUNCA pongas acá la clave service_role. Dejá ambas vacías ('') para usar solo el modo local. */

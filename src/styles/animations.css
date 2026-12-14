@@ -1,9 +1,14 @@
 /* Perfiles de rendimiento: 'light' prioriza fluidez y consumo bajo; 'very-high' activa Liquid Glass.
    La preferencia del sistema prefers-reduced-motion se respeta en ambos perfiles. */
 
-/* Entrada de pantalla: movimiento breve, sin animar propiedades costosas. */
-.view.view--in { animation: view-in var(--dur) var(--ease) both; }
-@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
+/* Entrada de pantalla: la hace animations/transitions (enterView) solo con transform y opacity, en la GPU. */
+
+/* Color de tarjeta translúcida: se calcula UNA vez en la raíz (con @property el valor ya resuelto se hereda)
+   en lugar de recalcular color-mix() en cada tarjeta. */
+@property --card-glass { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+/* Con la app en segundo plano se pausan todas las animaciones infinitas (batería). */
+html.is-hidden *, html.is-hidden *::before, html.is-hidden *::after { animation-play-state: paused !important; }
 
 /* RENDIMIENTO LIGERO: fondos opacos, sin blur ni sombras pesadas. */
 html[data-perf='light'] {
@@ -24,14 +29,20 @@ html[data-perf='light'] .md-menu__panel {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html[data-perf='light'] .view.view--in { animation: none; }
 html[data-perf='light'] .sk::after,
-html[data-perf='light'] .badge--live i { animation: none; }
+html[data-perf='light'] .badge--live i,
+html[data-perf='light'] .mc__st.is-live i,
+html[data-perf='light'] .adm-led { animation: none; }
+/* Sin transiciones de color/borde (se repintan): solo la respuesta al toque, que va por transform. */
+html[data-perf='light'] :is(.card, .btn, .input, .mc--row, .adm-mod, .tbl tr) { transition-property: transform; }
+html[data-perf='light'] { --h-shadow: none; }
+html[data-perf='light'] .back-btn { box-shadow: none; }
 html[data-perf='light'] .rive-slot { display: none !important; }
 
 /* RENDIMIENTO MUY ALTO: vidrio sutil, blur contenido y animaciones completas. */
 html[data-perf='very-high'] {
-  --blur: 10px;
+  --blur: 8px;
+  --card-glass: color-mix(in srgb, var(--card) 66%, transparent);
   --dur: 260ms;
   --dur-slow: 420ms;
 }
@@ -40,8 +51,8 @@ html[data-perf='very-high'] .drawer__panel,
 html[data-perf='very-high'] .modal__panel,
 html[data-perf='very-high'] .fwin__panel,
 html[data-perf='very-high'] .md-menu__panel {
-  -webkit-backdrop-filter: saturate(1.35) blur(var(--blur));
-  backdrop-filter: saturate(1.35) blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
 }
 html[data-perf='very-high'] .drawer__panel,
 html[data-perf='very-high'] .modal__panel,
@@ -49,11 +60,8 @@ html[data-perf='very-high'] .fwin__panel,
 html[data-perf='very-high'] .md-menu__panel {
   background: color-mix(in srgb, var(--glass) 86%, transparent);
 }
-html[data-perf='very-high'] .layer__backdrop {
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-}
-html[data-perf='very-high'] .mc--large.mc--live { box-shadow: 0 8px 28px -12px var(--live); }
+/* (Se quitó el desenfoque del fondo de pantalla completa: es lo más caro de la GPU; alcanza con el velo.) */
+html[data-perf='very-high'] .mc--large.mc--live { box-shadow: 0 4px 14px -8px var(--live); }
 html[data-perf='very-high'] .rive-slot:not(:empty) {
   display: block; width: 100%; max-width: 220px; aspect-ratio: 1; margin: 0 auto;
 }
@@ -86,5 +94,5 @@ html[data-perf='very-high'] body:not(:has(.md-hero)) {
   background-size: 100% 100vh;
 }
 html[data-perf='very-high'] :is(.card, a.card:hover, a.card:active, .pf-tiles button, .pf-stats, .md-body .card) {
-  background-color: color-mix(in srgb, var(--card) 66%, transparent);
+  background-color: var(--card-glass);
 }

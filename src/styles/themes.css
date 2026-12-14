@@ -43,7 +43,7 @@
   --pitch-line: rgba(255, 255, 255, 0.7);
 
   --shadow-card: 0 1px 2px rgba(15, 18, 24, 0.05);
-  --shadow-float: 0 12px 30px rgba(15, 18, 24, 0.18);
+  --shadow-float: 0 8px 20px rgba(15, 18, 24, 0.16);
   --shadow-glow: none;
 }
 

@@ -88,7 +88,10 @@ export const systemPermission = () => ('Notification' in window ? Notification.p
 export async function requestSystemPermission() {
     if (!('Notification' in window))
         return 'unsupported';
-    const r = await Notification.requestPermission();
+    // Con OneSignal el permiso también registra el celular para recibir push con la app cerrada.
+    const { requestPushPermission } = await import('../push/index.js');
+    const granted = await requestPushPermission();
+    const r = granted ? 'granted' : await Notification.requestPermission();
     bus.emit('prefs', undefined);
     return r;
 }
