@@ -23,9 +23,9 @@ export function showWelcome() {
             el.innerHTML = `<form class="welcome__card" data-name novalidate>
         <span class="welcome__logo">${icon('zap', 30)}</span>
         <h1>Bienvenido a La Súper Liga</h1>
-        <p>Elegí tu nombre de usuario, esto te va a servir como cuenta</p>
+        <p>Elegí tu nombre de usuario. Es el que van a ver en pronósticos y ranking.</p>
         <label class="field"><span class="field__label">Nombre de usuario</span>
-          <input class="input" name="name" value="${esc(name)}" maxlength="20" autocomplete="nickname" autocapitalize="words" placeholder="Ej.: Tiziano y noah son unos mancos, jaja" required></label>
+          <input class="input" name="name" value="${esc(name)}" maxlength="20" autocomplete="nickname" autocapitalize="words" placeholder="Ej.: Joelcapo123" required></label>
         <p class="form-error" data-err hidden></p>
         <button class="btn btn--primary btn--block" type="submit">Continuar</button>
         <small class="welcome__hint">Entre 3 y 20 caracteres: letras, números, espacios, punto, guion.</small>
@@ -36,8 +36,8 @@ export function showWelcome() {
             const initial = esc((name.trim()[0] ?? '?').toUpperCase());
             el.innerHTML = `<div class="welcome__card">
         <button class="welcome__avatar" data-pick aria-label="Elegir foto">${photo ? `<img src="${esc(photo)}" alt="Tu foto de perfil">` : `<span>${initial}</span>`}<i>${icon('image', 18)}</i></button>
-        <h1>${photo ? '¡Qué buena foto!' : `Hola, ${esc(name)}`}</h1>
-        <p>${photo ? 'Así te van a ver los demás.' : '¿Querés poner una foto de perfil ahora?'}</p>
+        <h1>${photo ? 'Buena foto, bro😎' : `Hola, ${esc(name)}`}</h1>
+        <p>${photo ? 'Así te van a ver los demás' : '¿Querés poner una foto de perfil ahora?'}</p>
         ${photo
                 ? `<button class="btn btn--primary btn--block" data-done>Listo, entrar</button><button class="btn btn--ghost btn--block" data-pick>Elegir otra</button>`
                 : `<button class="btn btn--primary btn--block" data-pick>${icon('image', 18)} Sí, elegir foto</button><button class="btn btn--ghost btn--block" data-done>Ahora no</button>`}
