@@ -3,10 +3,6 @@
 
 /* Entrada de pantalla: la hace animations/transitions (enterView) solo con transform y opacity, en la GPU. */
 
-/* Color de tarjeta translúcida: se calcula UNA vez en la raíz (con @property el valor ya resuelto se hereda)
-   en lugar de recalcular color-mix() en cada tarjeta. */
-@property --card-glass { syntax: '<color>'; inherits: true; initial-value: transparent; }
-
 /* Con la app en segundo plano se pausan todas las animaciones infinitas (batería). */
 html.is-hidden *, html.is-hidden *::before, html.is-hidden *::after { animation-play-state: paused !important; }
 
@@ -42,11 +38,9 @@ html[data-perf='light'] .rive-slot { display: none !important; }
 /* RENDIMIENTO MUY ALTO: vidrio sutil, blur contenido y animaciones completas. */
 html[data-perf='very-high'] {
   --blur: 8px;
-  --card-glass: color-mix(in srgb, var(--card) 66%, transparent);
   --dur: 260ms;
   --dur-slow: 420ms;
 }
-html[data-perf='very-high'] .dock,
 html[data-perf='very-high'] .drawer__panel,
 html[data-perf='very-high'] .modal__panel,
 html[data-perf='very-high'] .fwin__panel,
@@ -83,16 +77,4 @@ html[data-perf='very-high'] .rive-slot:not(:empty) {
 /* RENDIMIENTO LIGERO: ningún desenfoque en ninguna parte (incluye lo que agreguen proyectos instalados). */
 html[data-perf='light'] *, html[data-perf='light'] *::before, html[data-perf='light'] *::after {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-}
-
-/* RENDIMIENTO MUY ALTO: tarjetas translúcidas sobre un fondo con luz suave.
-   Sin blur por tarjeta ni fondo fijo, para no sumar trabajo a la GPU al desplazarse. */
-html[data-perf='very-high'] body:not(:has(.md-hero)) {
-  background-image:
-    radial-gradient(circle 60vmin at 10% 22%, color-mix(in srgb, var(--accent) 20%, transparent), transparent),
-    radial-gradient(circle 55vmin at 92% 68%, color-mix(in srgb, var(--success) 14%, transparent), transparent);
-  background-size: 100% 100vh;
-}
-html[data-perf='very-high'] :is(.card, a.card:hover, a.card:active, .pf-tiles button, .pf-stats, .md-body .card) {
-  background-color: var(--card-glass);
 }

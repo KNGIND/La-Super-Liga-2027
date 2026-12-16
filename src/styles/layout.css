@@ -107,15 +107,15 @@ html[data-immersive='1'] .banner { display: none; }
 html[data-immersive='1'] .view { padding-bottom: calc(var(--safe-b) + 32px); }
 
 /* ---------- BARRA INFERIOR FIJA: icono + nombre, el activo en color de acento con una línea arriba ---------- */
-.dock { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: var(--glass); border-top: 1px solid var(--border); padding: 0 var(--safe-l) var(--safe-b) var(--safe-r); }
+.dock { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 0 var(--safe-l) var(--safe-b) var(--safe-r); }
 .dock__inner { display: flex; align-items: stretch; justify-content: space-around; max-width: 640px; margin: 0 auto; height: var(--dock-h); }
-.dock__item { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-3); font-size: 10.5px; font-weight: var(--fw-medium); transition: color var(--dur-fast); }
+.dock__item { position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-3); font-size: 10.5px; font-weight: var(--fw-medium); transition: color var(--dur-fast); }
 .dock__item__ico { display: grid; place-items: center; }
 .dock__item__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
-.dock__item::before { content: ''; position: absolute; top: -1px; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); transform: scaleX(0); transition: transform var(--dur) var(--ease); }
+.dock__item::before { content: ''; position: absolute; z-index: -1; top: 7px; bottom: 7px; left: 10%; right: 10%; border-radius: var(--r-pill); background: var(--accent-soft); opacity: 0; transform: scale(0.85); transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .dock__item:active { background: var(--card-hover); }
 .dock__item.is-active { color: var(--accent); font-weight: var(--fw-bold); }
-.dock__item.is-active::before { transform: scaleX(1); }
+.dock__item.is-active::before { opacity: 1; transform: none; }
 html[data-immersive='1'] .dock { display: none; }
 html.has-layer .dock { display: none; }
 
@@ -202,7 +202,7 @@ html.has-layer .dock { display: none; }
 .hbtn {
   position: relative; display: grid; place-items: center; flex: none;
   width: var(--h-size, 44px); height: var(--h-size, 44px); border-radius: var(--h-radius, 50%);
-  background: var(--h-bg, var(--card)); color: var(--h-fg, var(--text)); border: 1px solid var(--border);
+  background: var(--h-bg, var(--card)); color: var(--h-fg, var(--text)); border: 1px solid transparent;
   box-shadow: var(--h-shadow, 0 2px 6px rgba(0, 0, 0, 0.16)); transition: transform var(--dur) var(--ease-spring);
 }
 .hbtn:active { transform: scale(0.9); }
@@ -214,7 +214,7 @@ html.has-layer .dock { display: none; }
 /* Botón de volver: el mismo en todo el sitio (igual al del detalle de partido) */
 .back-btn {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%;
-  background: var(--card); color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  background: var(--card); color: var(--text); border: 1px solid transparent;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); transition: transform var(--dur) var(--ease-spring);
 }
 .back-btn:active { transform: scale(0.88); }

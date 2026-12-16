@@ -1,7 +1,7 @@
 /* ESTILOS DE PANTALLAS ESPECÍFICAS (detalle de partido, alineaciones, copas, perfil, admin…) */
 
 /* ---------- cabecera de inicio (plana) ---------- */
-.hero { padding: var(--sp-4) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 2px); display: flex; flex-direction: column; gap: var(--sp-2); background: var(--card); border-left: 4px solid var(--accent); }
+.hero { padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-2); background: var(--card); }
 .hero small { color: var(--accent); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
 .hero__title { font-size: var(--fs-xl); }
 .hero__sub { color: var(--text-2); font-size: var(--fs-sm); }

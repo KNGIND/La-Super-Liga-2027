@@ -2,23 +2,24 @@
    Cambiás una clase acá y se refleja en toda la app. */
 
 /* ---------- tarjeta base ---------- */
-.card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-card); transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast); }
-a.card:hover { background: var(--card-hover); border-color: var(--border-strong); }
+.card { display: block; background: var(--card); border: 1px solid transparent; border-radius: var(--r-lg); box-shadow: var(--shadow-card); transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast); }
+a.card:hover { background: var(--card-hover); }
+.card:has(> .mc--row, > a.mc--row) { overflow: clip; } /* las filas respetan las esquinas redondeadas */
 a.card:active { background: var(--card-hover); }
-.card--pad { padding: var(--sp-4); }
+.card--pad { padding: var(--sp-5); }
 
 /* ---------- botones ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); padding: 0 18px; border-radius: var(--r-md); font-weight: var(--fw-bold); font-size: var(--fs-sm); border: 1px solid transparent; transition: background var(--dur-fast), transform var(--dur-fast), opacity var(--dur-fast); white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); padding: 0 22px; border-radius: var(--r-pill); font-weight: var(--fw-bold); font-size: var(--fs-sm); border: 1px solid transparent; transition: background var(--dur-fast), transform var(--dur-fast), opacity var(--dur-fast); white-space: nowrap; }
 .btn:active { transform: scale(0.97); }
 .btn[disabled] { opacity: 0.5; pointer-events: none; }
 .btn--primary { background: var(--accent-strong); color: var(--on-accent); }
 .btn--primary:hover { filter: brightness(1.1); }
-.btn--secondary { background: var(--card); border-color: var(--border-strong); color: var(--text); }
-.btn--secondary:hover { background: var(--card-hover); }
+.btn--secondary { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.btn--secondary:hover { filter: brightness(1.15); }
 .btn--ghost { color: var(--text-2); }
 .btn--ghost:hover { background: var(--card-hover); color: var(--text); }
 .btn--danger { background: var(--danger); color: #fff; }
-.btn--sm { min-height: 34px; padding: 0 12px; font-size: var(--fs-sm); border-radius: var(--r-sm); }
+.btn--sm { min-height: 34px; padding: 0 14px; font-size: var(--fs-sm); border-radius: var(--r-pill); }
 .btn--block { width: 100%; }
 
 /* ---------- etiquetas ---------- */
@@ -41,16 +42,18 @@ a.card:active { background: var(--card-hover); }
 .seg__btn.is-on::after { transform: scaleX(1); }
 /* Chips (filtros): píldoras rellenas */
 .seg--chips, .seg--full { gap: 8px; padding: 2px 0; border-bottom: 0; }
-.seg--chips .seg__btn, .seg--full .seg__btn { min-height: 34px; padding: 0 14px; border-radius: var(--r-pill); background: var(--card); border: 1px solid var(--border); color: var(--text-2); }
+.seg--chips .seg__btn, .seg--full .seg__btn { min-height: 34px; padding: 0 14px; border-radius: var(--r-pill); background: var(--card); border: 1px solid transparent; color: var(--text-2); }
 .seg--chips .seg__btn::after, .seg--full .seg__btn::after { display: none; }
 .seg--chips .seg__btn.is-on, .seg--full .seg__btn.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .seg--full { display: flex; }
+/* En el menú lateral las opciones pasan a otra línea en vez de cortarse en el borde */
+.drawer__panel .seg { flex-wrap: wrap; overflow-x: visible; }
 
 /* ---------- formularios ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--sp-3); }
 .field__label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-2); }
 .field__hint { color: var(--text-3); }
-.input { width: 100%; min-height: var(--tap); padding: 10px 12px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-md); color: var(--text); transition: border-color var(--dur-fast), box-shadow var(--dur-fast); }
+.input { width: 100%; min-height: var(--tap); padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); color: var(--text); transition: border-color var(--dur-fast), box-shadow var(--dur-fast); }
 textarea.input { resize: vertical; min-height: 88px; line-height: 1.4; }
 .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .input--color { width: 52px; padding: 4px; flex: none; }
@@ -129,7 +132,7 @@ textarea.input { resize: vertical; min-height: 88px; line-height: 1.4; }
 .mc__pens { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 500; margin-top: 1px; white-space: nowrap; }
 .mc--large:has(.mc__pens) { padding-bottom: 22px; }
 .mc--large { padding: 16px; }
-.mc--large.mc--live { border-color: var(--live); border-left-width: 4px; }
+.mc--large.mc--live { border-color: var(--live); }
 .mc--large .mc__team { font-size: var(--fs-md); }
 .mc--large .mc__score { font-size: 2.2rem; }
 .mc--large .mc__row { align-items: start; }
@@ -166,7 +169,7 @@ textarea.input { resize: vertical; min-height: 88px; line-height: 1.4; }
 .page-head p { color: var(--text-2); }
 
 /* ---------- tabla ---------- */
-.table-scroll { overflow-x: auto; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--card); }
+.table-scroll { overflow-x: auto; border-radius: var(--r-lg); border: 1px solid transparent; background: var(--card); }
 .tbl { min-width: 100%; font-size: var(--fs-sm); }
 .tbl th { padding: 10px 6px; text-align: center; color: var(--text-3); font-weight: var(--fw-bold); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .tbl td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
@@ -198,6 +201,11 @@ textarea.input { resize: vertical; min-height: 88px; line-height: 1.4; }
 @keyframes shimmer { to { transform: translateX(100%); } }
 @keyframes pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
 
+/* Celulares de 360 px o menos: celdas un poco más juntas para que entren los puntos con la letra más grande */
+@media (max-width: 380px) {
+  .tbl th, .tbl td { padding-left: 3px; padding-right: 3px; }
+  .tbl th:first-child, .tbl td:first-child { padding-left: 10px; }
+}
 /* En celulares angostos la tabla oculta GF, GC y Forma para que entren los puntos */
 @media (max-width: 599px) {
   .tbl--st th:nth-child(7), .tbl--st td:nth-child(7), .tbl--st th:nth-child(8), .tbl--st td:nth-child(8), .tbl--st th:nth-child(11), .tbl--st td:nth-child(11) { display: none; }
